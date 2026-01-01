@@ -7,22 +7,27 @@ import ActiveUsersTable from "@/components/reports/ActiveUsersTable";
 import PlanUsageTable from "@/components/reports/PlanUsageTable";
 import AIContentMetrics from "@/components/reports/AIContentMetrics";
 import ExportButton from "@/components/reports/ExportButton";
+import ExportReportModal from "@/components/reports/ExportReportModal";
 import { 
-  platformStats, 
+  useGlobalAnalytics, 
+  transformGlobalAnalytics,
+  transformMostActiveUsers,
+  transformSubscriptionsByPlan
+} from "@/hooks/admin/useDashboardStats";
+import { 
   auditCompletionData, 
-  activeUsers, 
-  planUsage, 
   aiContentMetrics 
 } from "@/data/reportsData";
 
 export default function ReportsPage() {
   const [chartPeriod, setChartPeriod] = useState("7");
-
-  const handleExport = () => {
-    // Custom export logic can be added here
-    console.log("Exporting performance data...");
-    alert("Performance data exported successfully!");
-  };
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const { data: analyticsData, isLoading: isLoadingAnalytics } = useGlobalAnalytics();
+  const stats = transformGlobalAnalytics(analyticsData);
+  
+  // Transform API data for tables
+  const activeUsers = transformMostActiveUsers(analyticsData?.mostActiveUsers);
+  const planUsage = transformSubscriptionsByPlan(analyticsData?.subscriptionsByPlan);
 
   return (
     <AdminLayout
@@ -38,11 +43,11 @@ export default function ReportsPage() {
               Comprehensive analytics dashboard for platform performance
             </p>
           </div>
-          <ExportButton onExport={handleExport} />
+          <ExportButton onExport={() => setIsExportModalOpen(true)} />
         </div>
 
         {/* Stats Cards */}
-        <ReportsStatsCards stats={platformStats} />
+        <ReportsStatsCards stats={stats} isLoading={isLoadingAnalytics} />
 
         {/* Audit Metrics Chart */}
         <AuditMetricsChart 
@@ -60,6 +65,12 @@ export default function ReportsPage() {
         {/* AI Content Metrics */}
         <AIContentMetrics metrics={aiContentMetrics} />
       </div>
+      
+      {/* Export Report Modal */}
+      <ExportReportModal 
+        isOpen={isExportModalOpen} 
+        onClose={() => setIsExportModalOpen(false)} 
+      />
     </AdminLayout>
   );
 }

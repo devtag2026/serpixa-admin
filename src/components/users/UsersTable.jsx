@@ -1,6 +1,5 @@
 "use client";
 import { HiDotsVertical, HiEye, HiCheckCircle, HiXCircle, HiClock } from "react-icons/hi";
-import { formatRelativeTime } from "@/data/usersData";
 
 /**
  * UsersTable - Main table component displaying users
@@ -42,14 +41,23 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
     );
   };
 
-  const getPlanBadge = (plan) => {
+  const getPlanBadge = (planName, planId) => {
+    // Use planId for matching, but display planName
     const configs = {
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      // Legacy support
       basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
       pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
       enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
     };
 
-    const config = configs[plan] || configs.basic;
+    // Try to match by planId first, then by planName, then default
+    const config = configs[planId] || configs[planName?.toLowerCase()?.replace(/\s+/g, "-")] || {
+      bg: "bg-gray-100",
+      text: "text-gray-700",
+      label: planName || "No Plan"
+    };
 
     return (
       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>
@@ -79,9 +87,6 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                 Status
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Last Login
               </th>
               <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
                 Actions
@@ -120,7 +125,7 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
 
                 {/* Plan */}
                 <td className="px-6 py-4 whitespace-nowrap">
-                  {getPlanBadge(user.planId)}
+                  {getPlanBadge(user.plan, user.planId)}
                 </td>
 
                 {/* Remaining Credits */}
@@ -143,11 +148,6 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
                   >
                     {getStatusBadge(user.status)}
                   </button>
-                </td>
-
-                {/* Last Login */}
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {formatRelativeTime(user.lastLogin)}
                 </td>
 
                 {/* Actions */}

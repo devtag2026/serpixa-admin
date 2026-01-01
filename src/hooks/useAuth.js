@@ -56,8 +56,8 @@ export function useLogin() {
       toast.success(message || "Login successful!");
       // Invalidate and refetch auth query to get user profile
       queryClient.invalidateQueries({ queryKey: authKeys.all });
-      // Redirect to dashboard
-      router.push("/dashboard");
+      // Redirect to home/dashboard
+      router.push("/");
     },
     onError: (error) => {
       const message = handleError(error);

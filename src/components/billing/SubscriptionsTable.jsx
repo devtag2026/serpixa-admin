@@ -1,5 +1,5 @@
 "use client";
-import { HiDotsVertical, HiCheckCircle, HiXCircle, HiClock, HiExclamationCircle, HiCurrencyDollar } from "react-icons/hi";
+import { HiDotsVertical, HiCheckCircle, HiXCircle, HiClock, HiExclamationCircle } from "react-icons/hi";
 import { formatCurrency, formatDate, formatRelativeTime } from "@/data/billingData";
 
 /**
@@ -58,12 +58,15 @@ export default function SubscriptionsTable({ subscriptions, onSubscriptionClick,
 
   const getPlanBadge = (plan) => {
     const configs = {
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      // Legacy support
       basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
       pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
       enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
     };
 
-    const config = configs[plan] || configs.basic;
+    const config = configs[plan] || { bg: "bg-gray-100", text: "text-gray-700", label: plan || "No Plan" };
 
     return (
       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>
@@ -105,12 +108,6 @@ export default function SubscriptionsTable({ subscriptions, onSubscriptionClick,
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                 Amount
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Next Payment
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Revenue
               </th>
               <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
                 Actions
@@ -157,35 +154,6 @@ export default function SubscriptionsTable({ subscriptions, onSubscriptionClick,
                   <div className="text-sm font-semibold text-gray-900">
                     {formatCurrency(subscription.price, subscription.currency)}
                   </div>
-                </td>
-
-                {/* Next Payment */}
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm text-gray-500">
-                    {subscription.nextPaymentDate 
-                      ? formatDate(subscription.nextPaymentDate)
-                      : "N/A"}
-                  </div>
-                  {subscription.trialEnd && subscription.status === "trial" && (
-                    <div className="text-xs text-amber-600">
-                      Trial ends: {formatDate(subscription.trialEnd)}
-                    </div>
-                  )}
-                </td>
-
-                {/* Revenue */}
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center gap-1">
-                    <HiCurrencyDollar className="w-4 h-4 text-gray-400" />
-                    <span className="text-sm font-semibold text-gray-900">
-                      {formatCurrency(subscription.totalRevenue, subscription.currency)}
-                    </span>
-                  </div>
-                  {subscription.failedPayments > 0 && (
-                    <div className="text-xs text-red-600">
-                      {subscription.failedPayments} failed
-                    </div>
-                  )}
                 </td>
 
                 {/* Actions */}

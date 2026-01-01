@@ -1,43 +1,52 @@
 "use client";
 import { HiX, HiCheck } from "react-icons/hi";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { usePlans } from "@/hooks/subscription/useSubscriptions";
 
 /**
  * AdjustPlanModal - Modal for adjusting subscription plan
  */
-export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave }) {
-  const [selectedPlan, setSelectedPlan] = useState(subscription?.planId || "basic");
-  const [selectedPeriod, setSelectedPeriod] = useState(subscription?.billingPeriod || "monthly");
+export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave, isPending = false }) {
+  const { data: plans = [], isLoading: isLoadingPlans } = usePlans('subscription');
+  const [selectedPlanId, setSelectedPlanId] = useState(null);
+
+  // Set initial selected plan when modal opens
+  useEffect(() => {
+    if (!isOpen) {
+      // Reset when modal closes
+      setSelectedPlanId(null);
+      return;
+    }
+    
+    // Set initial value when modal opens and plans are loaded
+    if (plans.length > 0) {
+      if (subscription?._raw?.plan_id?._id) {
+        const currentPlanId = subscription._raw.plan_id._id;
+        setSelectedPlanId(currentPlanId);
+      } else {
+        setSelectedPlanId(plans[0].id);
+      }
+    }
+  }, [isOpen, subscription, plans]); // Reset when modal opens/closes
 
   if (!isOpen || !subscription) return null;
 
-  const plans = [
-    {
-      id: "basic",
-      name: "Basic",
-      monthlyPrice: "$29/month",
-      yearlyPrice: "$290/year",
-      features: ["100 SEO credits", "50 GEO credits", "30 GBP credits", "20 AI credits"]
-    },
-    {
-      id: "pro",
-      name: "Pro",
-      monthlyPrice: "$99/month",
-      yearlyPrice: "$990/year",
-      features: ["1,000 SEO credits", "500 GEO credits", "300 GBP credits", "200 AI credits"]
-    },
-    {
-      id: "enterprise",
-      name: "Enterprise",
-      monthlyPrice: "$299/month",
-      yearlyPrice: "$2,990/year",
-      features: ["5,000 SEO credits", "2,500 GEO credits", "1,500 GBP credits", "1,000 AI credits"]
-    }
-  ];
+  // Format price from cents to dollars
+  const formatPrice = (priceInCents, currency = 'USD') => {
+    if (!priceInCents) return "Free";
+    const price = (priceInCents / 100).toFixed(2);
+    const currencySymbol = currency === "USD" ? "$" : currency;
+    return `${currencySymbol}${price}`;
+  };
 
   const handleSave = () => {
-    onSave(subscription.id, selectedPlan, selectedPeriod);
-    onClose();
+    if (!selectedPlanId) {
+      return;
+    }
+    // Pass the MongoDB ObjectId, not the plan name string
+    // Note: billingPeriod is not supported by change-plan endpoint, only plan change
+    onSave(subscription.id, selectedPlanId, subscription.billingPeriod);
+    // Don't close on save - let parent handle it after mutation succeeds
   };
 
   return (
@@ -74,65 +83,64 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave 
               </p>
             </div>
 
-            {/* Billing Period Selection */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Billing Period</label>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setSelectedPeriod("monthly")}
-                  className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${
-                    selectedPeriod === "monthly"
-                      ? "border-primary bg-primary/5 text-primary"
-                      : "border-gray-200 hover:border-gray-300"
-                  }`}
-                >
-                  Monthly
-                </button>
-                <button
-                  onClick={() => setSelectedPeriod("yearly")}
-                  className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all ${
-                    selectedPeriod === "yearly"
-                      ? "border-primary bg-primary/5 text-primary"
-                      : "border-gray-200 hover:border-gray-300"
-                  }`}
-                >
-                  Yearly
-                </button>
+            {isLoadingPlans ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+                  <p className="text-gray-600">Loading plans...</p>
+                </div>
               </div>
-            </div>
-
-            {/* Plan Selection */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {plans.map((plan) => (
-                <button
-                  key={plan.id}
-                  onClick={() => setSelectedPlan(plan.id)}
-                  className={`p-4 border-2 rounded-lg text-left transition-all ${
-                    selectedPlan === plan.id
-                      ? "border-primary bg-primary/5"
-                      : "border-gray-200 hover:border-gray-300"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-semibold text-gray-900">{plan.name}</h3>
-                    {selectedPlan === plan.id && (
-                      <HiCheck className="w-5 h-5 text-primary" />
-                    )}
-                  </div>
-                  <p className="text-sm text-gray-600 mb-3">
-                    {selectedPeriod === "monthly" ? plan.monthlyPrice : plan.yearlyPrice}
-                  </p>
-                  <ul className="space-y-1">
-                    {plan.features.map((feature, index) => (
-                      <li key={index} className="text-xs text-gray-600 flex items-center gap-1">
-                        <HiCheck className="w-3 h-3 text-green-600" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </button>
-              ))}
-            </div>
+            ) : plans.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-gray-500">No plans available</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {plans.map((plan) => {
+                  const isSelected = selectedPlanId === plan.id;
+                  const currentPlanId = subscription?._raw?.plan_id?._id;
+                  const isCurrentPlan = currentPlanId === plan.id;
+                  
+                  return (
+                    <button
+                      key={plan.id}
+                      onClick={() => setSelectedPlanId(plan.id)}
+                      className={`p-4 border-2 rounded-lg text-left transition-all ${
+                        isSelected
+                          ? "border-primary bg-primary/5"
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="font-semibold text-gray-900">{plan.name}</h3>
+                        {isSelected && (
+                          <HiCheck className="w-5 h-5 text-primary" />
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-600 mb-2">
+                        {formatPrice(plan.price, plan.currency)}/{plan.billing_period === 'monthly' ? 'month' : plan.billing_period}
+                      </p>
+                      {plan.description && (
+                        <p className="text-xs text-gray-500 mb-3">{plan.description}</p>
+                      )}
+                      {isCurrentPlan && (
+                        <p className="text-xs text-primary font-medium mb-2">Current Plan</p>
+                      )}
+                      {plan.features && plan.features.length > 0 && (
+                        <ul className="space-y-1">
+                          {plan.features.map((feature, index) => (
+                            <li key={index} className="text-xs text-gray-600 flex items-center gap-1">
+                              <HiCheck className="w-3 h-3 text-green-600" />
+                              {feature}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Footer */}
@@ -145,10 +153,17 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave 
             </button>
             <button
               onClick={handleSave}
-              disabled={selectedPlan === subscription.planId && selectedPeriod === subscription.billingPeriod}
-              className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isPending || isLoadingPlans || !selectedPlanId || selectedPlanId === subscription?._raw?.plan_id?._id}
+              className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              Update Plan
+              {isPending ? (
+                <>
+                  <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  Updating...
+                </>
+              ) : (
+                "Update Plan"
+              )}
             </button>
           </div>
         </div>

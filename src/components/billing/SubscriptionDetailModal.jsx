@@ -10,6 +10,7 @@ export default function SubscriptionDetailModal({
   subscription, 
   isOpen, 
   onClose, 
+  onCancel,
   onRefund, 
   onAdjustPlan, 
   onRenewal,
@@ -95,12 +96,15 @@ export default function SubscriptionDetailModal({
 
   const getPlanBadge = (plan) => {
     const configs = {
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      // Legacy support
       basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
       pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
       enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
     };
 
-    const config = configs[plan] || configs.basic;
+    const config = configs[plan] || { bg: "bg-gray-100", text: "text-gray-700", label: plan || "No Plan" };
 
     return (
       <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${config.bg} ${config.text}`}>
@@ -162,21 +166,30 @@ export default function SubscriptionDetailModal({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
+                    {(subscription.status === "active" || subscription.status === "trial") && 
+                     !subscription.cancelAtPeriodEnd && (
+                      <button
+                        onClick={() => onCancel && onCancel(subscription)}
+                        className="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                      >
+                        Cancel Subscription
+                      </button>
+                    )}
                     <button
-                      onClick={() => onRefund(subscription)}
+                      onClick={() => onRefund && onRefund(subscription)}
                       className="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
                     >
                       Process Refund
                     </button>
                     <button
-                      onClick={() => onAdjustPlan(subscription)}
+                      onClick={() => onAdjustPlan && onAdjustPlan(subscription)}
                       className="px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
                     >
                       Adjust Plan
                     </button>
                     {subscription.status === "active" && (
                       <button
-                        onClick={() => onRenewal(subscription)}
+                        onClick={() => onRenewal && onRenewal(subscription)}
                         className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
                       >
                         <HiRefresh className="w-4 h-4 inline mr-1" />
@@ -275,31 +288,6 @@ export default function SubscriptionDetailModal({
                             </span>
                           </div>
                         )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Summary</h3>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-gray-50 rounded-lg p-4">
-                          <div className="text-sm text-gray-600 mb-1">Total Revenue</div>
-                          <div className="text-2xl font-bold text-gray-900">
-                            {formatCurrency(subscription.totalRevenue, subscription.currency)}
-                          </div>
-                        </div>
-                        <div className="bg-gray-50 rounded-lg p-4">
-                          <div className="text-sm text-gray-600 mb-1">Last Payment</div>
-                          <div className="text-2xl font-bold text-gray-900">
-                            {subscription.lastPaymentDate 
-                              ? formatCurrency(subscription.lastPaymentAmount, subscription.currency)
-                              : "N/A"}
-                          </div>
-                          {subscription.lastPaymentDate && (
-                            <div className="text-xs text-gray-500 mt-1">
-                              {formatDate(subscription.lastPaymentDate)}
-                            </div>
-                          )}
-                        </div>
                       </div>
                     </div>
 

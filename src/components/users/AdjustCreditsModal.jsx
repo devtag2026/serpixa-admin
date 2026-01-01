@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 /**
  * AdjustCreditsModal - Modal for adjusting user credits
  */
-export default function AdjustCreditsModal({ user, isOpen, onClose, onSave }) {
+export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPending = false }) {
   const [credits, setCredits] = useState({
     seo: user?.credits?.seo?.remaining || 0,
     geo: user?.credits?.geo?.remaining || 0,
@@ -173,9 +173,17 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave }) {
             </button>
             <button
               onClick={handleSave}
-              className="px-6 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg transition-all shadow-md hover:shadow-lg"
+              disabled={isPending}
+              className="px-6 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              Save Changes
+              {isPending ? (
+                <>
+                  <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
             </button>
           </div>
         </div>

@@ -1,63 +1,57 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import AdminLayout from "@/components/layout/AdminLayout";
 import AuditStatsCards from "@/components/audits/AuditStatsCards";
 import AuditFilters from "@/components/audits/AuditFilters";
 import AuditsTable from "@/components/audits/AuditsTable";
 import AuditDetailModal from "@/components/audits/AuditDetailModal";
 import { dummyAudits, getAuditStats } from "@/data/auditsData";
+import { useAudits, transformAuditsList } from "@/hooks/audit/useAudits";
+import { useUsers } from "@/hooks/user/useUsers";
+import { HiExclamationCircle } from "react-icons/hi";
 
 export default function AuditsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [userFilter, setUserFilter] = useState("all");
-  const [dateFilter, setDateFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedAudit, setSelectedAudit] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
-  // Filter audits
-  const filteredAudits = useMemo(() => {
-    return dummyAudits.filter((audit) => {
-      const matchesSearch =
-        (audit.url && audit.url.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (audit.keyword && audit.keyword.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (audit.businessName && audit.businessName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        audit.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        audit.userEmail.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      const matchesType = typeFilter === "all" || audit.type === typeFilter;
-      const matchesUser = userFilter === "all" || audit.userId.toString() === userFilter;
-      
-      // Date filter
-      let matchesDate = true;
-      if (dateFilter !== "all") {
-        const now = new Date();
-        const auditDate = new Date(audit.createdAt);
-        const diffInDays = Math.floor((now - auditDate) / (1000 * 60 * 60 * 24));
-        
-        switch (dateFilter) {
-          case "today":
-            matchesDate = diffInDays === 0;
-            break;
-          case "week":
-            matchesDate = diffInDays <= 7;
-            break;
-          case "month":
-            matchesDate = diffInDays <= 30;
-            break;
-          case "year":
-            matchesDate = diffInDays <= 365;
-            break;
-          default:
-            matchesDate = true;
-        }
-      }
+  // Fetch users for user filter dropdown
+  const { data: usersData } = useUsers({ page: 1, limit: 100 });
+  const users = useMemo(() => {
+    if (!usersData?.data) return [];
+    return usersData.data.map((user) => ({
+      id: user._id || user.id,
+      name: user.name || "Unknown",
+      email: user.email || "",
+    }));
+  }, [usersData]);
 
-      return matchesSearch && matchesType && matchesUser && matchesDate;
-    });
-  }, [searchQuery, typeFilter, userFilter, dateFilter]);
+  // Fetch audits from API
+  const { data: auditsData, isLoading, isError, error } = useAudits({
+    page: currentPage,
+    limit: 20,
+    type: typeFilter,
+    search: searchQuery,
+    userId: userFilter !== "all" ? userFilter : null,
+    sort: "createdAt",
+    order: "desc",
+  });
 
-  const stats = getAuditStats(filteredAudits);
+  // Transform audits data
+  const { audits: apiAudits = [], pagination } = useMemo(() => {
+    return transformAuditsList(auditsData, typeFilter);
+  }, [auditsData, typeFilter]);
+
+  // Keep stats using dummy data (no backend endpoint for stats)
+  const stats = getAuditStats(dummyAudits);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, typeFilter, userFilter]);
 
   const handleAuditClick = (audit) => {
     setSelectedAudit(audit);
@@ -74,7 +68,7 @@ export default function AuditsPage() {
     setSearchQuery("");
     setTypeFilter("all");
     setUserFilter("all");
-    setDateFilter("all");
+    setCurrentPage(1);
   };
 
   return (
@@ -83,7 +77,7 @@ export default function AuditsPage() {
       subtitle="Access complete list of all audits performed by users"
     >
       <div className="space-y-6">
-        {/* Stats Cards */}
+        {/* Stats Cards - Using dummy data (no backend endpoint) */}
         <AuditStatsCards stats={stats} />
 
         {/* Filters */}
@@ -94,17 +88,69 @@ export default function AuditsPage() {
           onTypeFilterChange={setTypeFilter}
           userFilter={userFilter}
           onUserFilterChange={setUserFilter}
-          dateFilter={dateFilter}
-          onDateFilterChange={setDateFilter}
           onClearFilters={handleClearFilters}
+          users={users}
         />
 
+        {/* Loading State */}
+        {isLoading && (
+          <div className="bg-white/60 backdrop-blur-sm rounded-xl p-12 shadow-sm border border-gray-100 flex items-center justify-center">
+            <div className="text-center">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+              <p className="text-gray-600">Loading audits...</p>
+            </div>
+          </div>
+        )}
+
+        {/* Error State */}
+        {isError && !isLoading && (
+          <div className="bg-red-50 border border-red-200 rounded-xl p-6">
+            <div className="flex items-start gap-3">
+              <HiExclamationCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-red-800 font-semibold mb-1">Error loading audits</h3>
+                <p className="text-red-600 text-sm">
+                  {error?.response?.data?.message || error?.message || "Failed to load audits. Please try again."}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Audits Table */}
-        <AuditsTable
-          audits={filteredAudits}
-          onAuditClick={handleAuditClick}
-          onActionClick={handleActionClick}
-        />
+        {!isLoading && !isError && (
+          <AuditsTable
+            audits={apiAudits}
+            onAuditClick={handleAuditClick}
+            onActionClick={handleActionClick}
+          />
+        )}
+
+        {/* Pagination */}
+        {!isLoading && !isError && pagination && pagination.totalPages > 1 && (
+          <div className="bg-white/60 backdrop-blur-sm rounded-xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
+            <div className="text-sm text-gray-600">
+              Showing {((pagination.page - 1) * pagination.limit) + 1} to{" "}
+              {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} audits
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={pagination.page === 1}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
+                disabled={pagination.page === pagination.totalPages}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Audit Detail Modal */}
         <AuditDetailModal

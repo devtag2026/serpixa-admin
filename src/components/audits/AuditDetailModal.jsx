@@ -216,10 +216,6 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
                               <span className="text-sm text-gray-600">Keyword</span>
                               <span className="text-sm font-medium text-gray-900">{audit.keyword}</span>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Locale</span>
-                              <span className="text-sm font-medium text-gray-900 uppercase">{audit.locale}</span>
-                            </div>
                           </>
                         )}
                         {audit.type === "geo" && (
@@ -235,10 +231,6 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Keyword</span>
                               <span className="text-sm font-medium text-gray-900">{audit.keyword}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Locale</span>
-                              <span className="text-sm font-medium text-gray-900 uppercase">{audit.locale}</span>
                             </div>
                           </>
                         )}
@@ -261,10 +253,6 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
                                 </a>
                               </div>
                             )}
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Locale</span>
-                              <span className="text-sm font-medium text-gray-900 uppercase">{audit.locale}</span>
-                            </div>
                           </>
                         )}
                         <div className="flex justify-between pt-3 border-t border-gray-200">

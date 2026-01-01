@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import { HiMenu } from "react-icons/hi";
@@ -7,6 +8,7 @@ import { HiMenu } from "react-icons/hi";
 /**
  * AdminLayout - Layout wrapper for admin pages
  * Includes:
+ * - ProtectedRoute wrapper for authentication
  * - Sidebar navigation (responsive: hamburger on mobile, always visible on desktop)
  * - Mobile menu state management
  * - Content area with proper spacing
@@ -28,7 +30,8 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen flex">
+    <ProtectedRoute>
+      <div className="min-h-screen flex">
       {/* Mobile Backdrop Overlay */}
       {isMobileSidebarOpen && (
         <div
@@ -75,7 +78,8 @@ export default function AdminLayout({
           </div>
         </main>
       </div>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 }
 

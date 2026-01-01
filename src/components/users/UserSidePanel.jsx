@@ -1,14 +1,33 @@
 "use client";
-import { HiX, HiCheckCircle, HiXCircle, HiClock, HiCreditCard, HiChartBar, HiExternalLink } from "react-icons/hi";
+import { HiX, HiCheckCircle, HiXCircle, HiClock, HiCreditCard, HiChartBar, HiExternalLink, HiClipboardList } from "react-icons/hi";
 import { useState, useEffect } from "react";
 import { formatRelativeTime } from "@/data/usersData";
 import { LineChart, Line, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
+import ActivityLogs from "./ActivityLogs";
+import { useUserActivityLogs } from "@/hooks/user/useUsers";
 
 /**
  * UserDetailModal - Modal for user management with tabs
  */
-export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits, onChangePlan, onSuspend, onReactivate, isNestedModalOpen = false }) {
+export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits, onChangePlan, onSuspend, onReactivate, isNestedModalOpen = false, isLoading = false }) {
   const [activeTab, setActiveTab] = useState("overview");
+  const [activityPage, setActivityPage] = useState(1);
+  
+  // Reset activity page when user changes or tab changes
+  useEffect(() => {
+    if (user?.id) {
+      setActivityPage(1);
+    }
+  }, [user?.id]);
+  
+  // Fetch activity logs when Activity tab is active
+  const {
+    data: activityData,
+    isLoading: activityLogsLoading,
+  } = useUserActivityLogs(user?.id, {
+    page: activityPage,
+    limit: 20,
+  });
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -37,7 +56,29 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
     }
   }, [isOpen]);
 
-  if (!isOpen || !user) return null;
+  if (!isOpen) return null;
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <>
+        {/* Backdrop */}
+        <div className="fixed inset-0 bg-black/50 z-[90] flex items-center justify-center">
+          {/* Modal */}
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+            <div className="p-12 flex items-center justify-center">
+              <div className="text-center">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+                <p className="text-gray-600">Loading user details...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (!user) return null;
 
   const getStatusBadge = (status) => {
     const configs = {
@@ -75,14 +116,23 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
     );
   };
 
-  const getPlanBadge = (plan) => {
+  const getPlanBadge = (planName, planId) => {
+    // Use planId for matching, but display planName
     const configs = {
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      // Legacy support
       basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
       pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
       enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
     };
 
-    const config = configs[plan] || configs.basic;
+    // Try to match by planId first, then by planName, then default
+    const config = configs[planId] || configs[planName?.toLowerCase()?.replace(/\s+/g, "-")] || {
+      bg: "bg-gray-100",
+      text: "text-gray-700",
+      label: planName || "No Plan"
+    };
 
     return (
       <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${config.bg} ${config.text}`}>
@@ -164,24 +214,24 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {getStatusBadge(user.status)}
-                {getPlanBadge(user.planId)}
+                {getPlanBadge(user.plan, user.planId)}
               </div>
               <div className="flex items-center gap-2">
-                {user.status === "active" ? (
-                  <button
-                    onClick={() => onSuspend(user)}
-                    className="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
-                  >
-                    Suspend
-                  </button>
-                ) : user.status === "suspended" ? (
+                {user.status === "suspended" ? (
                   <button
                     onClick={() => onReactivate(user)}
                     className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
                   >
                     Reactivate
                   </button>
-                ) : null}
+                ) : (
+                  <button
+                    onClick={() => onSuspend(user)}
+                    className="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                  >
+                    Suspend
+                  </button>
+                )}
                 <button
                   onClick={() => onChangePlan(user)}
                   className="px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
@@ -227,6 +277,17 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
               <HiExternalLink className="w-4 h-4 inline mr-2" />
               Billing
             </button>
+            <button
+              onClick={() => setActiveTab("activity")}
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === "activity"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              <HiClipboardList className="w-4 h-4 inline mr-2" />
+              Activity
+            </button>
           </div>
 
           {/* Tab Content */}
@@ -243,17 +304,51 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Last Login</span>
+                      <span className="text-sm text-gray-600">Email Verified</span>
                       <span className="text-sm font-medium text-gray-900">
-                        {formatRelativeTime(user.lastLogin)}
+                        {user.isEmailVerified ? (
+                          <span className="inline-flex items-center gap-1 text-green-700">
+                            <HiCheckCircle className="w-4 h-4" />
+                            Yes
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-red-700">
+                            <HiXCircle className="w-4 h-4" />
+                            No
+                          </span>
+                        )}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Subscription Status</span>
                       <span className="text-sm font-medium text-gray-900 capitalize">
-                        {user.subscriptionStatus}
+                        {user.subscriptionStatus || "No Subscription"}
                       </span>
                     </div>
+                    {user.isSuspended && user.suspendedAt && (
+                      <div className="flex justify-between items-start">
+                        <span className="text-sm text-gray-600">Suspended At</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {new Date(user.suspendedAt).toLocaleDateString()} {new Date(user.suspendedAt).toLocaleTimeString()}
+                        </span>
+                      </div>
+                    )}
+                    {user.isSuspended && user.suspensionReason && (
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm text-gray-600">Suspension Reason</span>
+                        <span className="text-sm font-medium text-gray-900 bg-red-50 border border-red-200 rounded-md p-2">
+                          {user.suspensionReason}
+                        </span>
+                      </div>
+                    )}
+                    {user.subscriptionStarted && (
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Subscription Started</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {new Date(user.subscriptionStarted).toLocaleDateString()}
+                        </span>
+                      </div>
+                    )}
                     {user.trialEndsAt && (
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600">Trial Ends</span>
@@ -267,7 +362,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
 
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900">Remaining Credits</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">Credits</h3>
                     <button
                       onClick={() => onAdjustCredits(user)}
                       className="px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
@@ -286,23 +381,53 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                       };
                       const color = colorMap[key] || "#3b82f6";
                       
+                      // Calculate percentages for progress bars
+                      const totalCredits = credit.total || 0;
+                      const usedCredits = credit.used || 0;
+                      const planLimit = credit.planLimit || 0;
+                      const remainingCredits = credit.remaining || 0;
+                      
+                      // Show progress based on remaining vs total (for addon credits)
+                      const progressPercent = totalCredits > 0 
+                        ? Math.min(100, (remainingCredits / totalCredits) * 100)
+                        : 0;
+                      
                       return (
                         <div key={key} className="bg-gray-50 rounded-lg p-4">
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-gray-700 uppercase">{key}</span>
-                            <span className="text-sm font-semibold text-gray-900">
-                              {credit.remaining} / {credit.total}
-                            </span>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className="h-2 rounded-full transition-all"
-                              style={{ 
-                                width: `${(credit.remaining / credit.total) * 100}%`,
-                                backgroundColor: color
-                              }}
-                            ></div>
+                          
+                          {/* Used / Plan Limit / Remaining */}
+                          <div className="space-y-1.5 mb-3">
+                            <div className="flex justify-between text-xs">
+                              <span className="text-gray-600">Used:</span>
+                              <span className="font-semibold text-gray-900">{usedCredits.toLocaleString()}</span>
+                            </div>
+                            {planLimit > 0 && (
+                              <div className="flex justify-between text-xs">
+                                <span className="text-gray-600">Plan Limit:</span>
+                                <span className="font-semibold text-gray-900">{planLimit.toLocaleString()}</span>
+                              </div>
+                            )}
+                            <div className="flex justify-between text-xs">
+                              <span className="text-gray-600">Remaining:</span>
+                              <span className="font-semibold text-gray-900">{remainingCredits.toLocaleString()}</span>
+                            </div>
                           </div>
+                          
+                          {/* Progress bar */}
+                          {totalCredits > 0 && (
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div
+                                className="h-2 rounded-full transition-all"
+                                style={{ 
+                                  width: `${progressPercent}%`,
+                                  backgroundColor: color
+                                }}
+                              ></div>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -318,19 +443,55 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-gray-50 rounded-lg p-4">
                       <div className="text-sm text-gray-600 mb-1">Total Audits</div>
-                      <div className="text-2xl font-bold text-gray-900">{user.usage.totalAudits}</div>
+                      <div className="text-2xl font-bold text-gray-900">{user.usage.totalAudits.toLocaleString()}</div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        SEO: {user.usage.seoAudits} • GEO: {user.usage.geoAudits} • GBP: {user.usage.gbpAudits}
+                      </div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-4">
                       <div className="text-sm text-gray-600 mb-1">AI Generations</div>
-                      <div className="text-2xl font-bold text-gray-900">{user.usage.aiGenerations}</div>
+                      <div className="text-2xl font-bold text-gray-900">{user.usage.aiGenerations.toLocaleString()}</div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-4">
                       <div className="text-sm text-gray-600 mb-1">SEO Audits</div>
-                      <div className="text-2xl font-bold text-gray-900">{user.usage.seoAudits}</div>
+                      <div className="text-2xl font-bold text-gray-900">{user.usage.seoAudits.toLocaleString()}</div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-4">
                       <div className="text-sm text-gray-600 mb-1">GEO Audits</div>
-                      <div className="text-2xl font-bold text-gray-900">{user.usage.geoAudits}</div>
+                      <div className="text-2xl font-bold text-gray-900">{user.usage.geoAudits.toLocaleString()}</div>
+                    </div>
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <div className="text-sm text-gray-600 mb-1">GBP Audits</div>
+                      <div className="text-2xl font-bold text-gray-900">{user.usage.gbpAudits.toLocaleString()}</div>
+                    </div>
+                    {(user.usage.searchesPerformed > 0 || user.usage.apiCallsMade > 0) && (
+                      <div className="bg-gray-50 rounded-lg p-4">
+                        <div className="text-sm text-gray-600 mb-1">Searches Performed</div>
+                        <div className="text-2xl font-bold text-gray-900">{user.usage.searchesPerformed.toLocaleString()}</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Usage Information</h3>
+                  <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                    {user.usage.lastReset && (
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Last Reset Date</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {new Date(user.usage.lastReset).toLocaleDateString()} at {new Date(user.usage.lastReset).toLocaleTimeString()}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Usage Period</span>
+                      <span className="text-sm font-medium text-gray-900">
+                        {user.usage.lastReset 
+                          ? `Since ${new Date(user.usage.lastReset).toLocaleDateString()}`
+                          : "Lifetime"
+                        }
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -348,59 +509,154 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                         <Line type="monotone" dataKey="ai" stroke="#10b981" strokeWidth={2} dot={false} />
                       </LineChart>
                     </div>
+                    <p className="text-xs text-gray-500 mt-2 text-center">Note: Chart shows sample data. Historical usage data not yet available.</p>
                   </div>
                 </div>
 
-                <div>
+                {/* Performance section - commented out (data not available from backend) */}
+                {/* <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Performance</h3>
                   <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Average Audit Score</span>
-                      <span className="text-sm font-semibold text-gray-900">{user.performance.avgAuditScore}%</span>
+                      <span className="text-sm font-semibold text-gray-900">
+                        {user.performance.avgAuditScore > 0 ? `${user.performance.avgAuditScore}%` : "Not available"}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Last Audit Date</span>
                       <span className="text-sm font-medium text-gray-900">
-                        {formatRelativeTime(user.performance.lastAuditDate)}
+                        {user.performance.lastAuditDate 
+                          ? formatRelativeTime(user.performance.lastAuditDate)
+                          : "Not available"
+                        }
                       </span>
                     </div>
                   </div>
-                </div>
+                </div> */}
               </div>
             )}
 
             {activeTab === "billing" && (
               <div className="space-y-6">
+                {/* Current Plan Section */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Billing Information</h3>
-                  <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Stripe Customer ID</span>
-                      <span className="text-sm font-mono text-gray-900">{user.stripeCustomerId}</span>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Plan</h3>
+                  <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg p-6 border border-primary/20">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h4 className="text-xl font-bold text-gray-900 mb-1">{user.plan}</h4>
+                        {user.planDetails.description && (
+                          <p className="text-sm text-gray-600">{user.planDetails.description}</p>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-gray-900">
+                          {user.planDetails.formattedPrice}
+                        </div>
+                        {user.planDetails.billingPeriod && (
+                          <div className="text-sm text-gray-600 capitalize">
+                            /{user.planDetails.billingPeriod}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    {user.stripeSubscriptionId && (
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Subscription ID</span>
-                        <span className="text-sm font-mono text-gray-900">{user.stripeSubscriptionId}</span>
+                    
+                    {user.planDetails.features && user.planDetails.features.length > 0 && (
+                      <div className="mt-4 pt-4 border-t border-primary/20">
+                        <h5 className="text-sm font-semibold text-gray-700 mb-3">Plan Features</h5>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          {user.planDetails.features.map((feature, index) => (
+                            <div key={index} className="flex items-center gap-2">
+                              <HiCheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
+                              <span className="text-sm text-gray-700">{feature}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Current Plan</span>
-                      <span className="text-sm font-medium text-gray-900">{user.plan}</span>
-                    </div>
                   </div>
                 </div>
 
+                {/* Billing Information */}
                 <div>
-                  <a
-                    href={`https://dashboard.stripe.com/customers/${user.stripeCustomerId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
-                  >
-                    Open in Stripe Dashboard
-                    <HiExternalLink className="w-4 h-4" />
-                  </a>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Billing Information</h3>
+                  <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                    {user.subscriptionStarted && (
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Subscription Started</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {new Date(user.subscriptionStarted).toLocaleDateString()}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Subscription Status</span>
+                      <span className="text-sm font-medium text-gray-900 capitalize">
+                        {user.subscriptionStatus || "No Subscription"}
+                      </span>
+                    </div>
+                    {user.trialEndsAt && (
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Trial Ends</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {new Date(user.trialEndsAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Stripe Information */}
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Stripe Information</h3>
+                  <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-600">Stripe Customer ID</span>
+                      <span className="text-sm font-mono text-gray-900 break-all text-right ml-4">
+                        {user.stripeCustomerId || "N/A"}
+                      </span>
+                    </div>
+                    {user.stripeSubscriptionId && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-gray-600">Subscription ID</span>
+                        <span className="text-sm font-mono text-gray-900 break-all text-right ml-4">
+                          {user.stripeSubscriptionId}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Stripe Dashboard Link */}
+                {user.stripeCustomerId && (
+                  <div>
+                    <a
+                      href={`https://dashboard.stripe.com/customers/${user.stripeCustomerId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+                    >
+                      Open in Stripe Dashboard
+                      <HiExternalLink className="w-4 h-4" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === "activity" && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Activity Logs</h3>
+                  <ActivityLogs
+                    logs={activityData?.data || []}
+                    pagination={activityData?.pagination}
+                    isLoading={activityLogsLoading}
+                    onPageChange={(page) => {
+                      setActivityPage(page);
+                    }}
+                  />
                 </div>
               </div>
             )}

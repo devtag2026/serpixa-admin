@@ -64,17 +64,19 @@ export default function StatCard({
   // Determine trend color based on change value if not provided
   const getTrendColor = () => {
     if (trendColor) return trendColor;
+    if (change == null) return "text-gray-600"; // Default when no change data
     return change >= 0 ? "text-green-600" : "text-red-600";
   };
   
   // Determine chart color if not provided
   const getChartColor = () => {
     if (chartColor) return chartColor;
+    if (change == null) return "#6b7280"; // Default gray when no change data
     return change >= 0 ? "#10b981" : "#ef4444";
   };
   
-  // Format change value
-  const formattedChange = change >= 0 ? `+${change}%` : `${change}%`;
+  // Format change value - hide if null/undefined
+  const formattedChange = change != null ? (change >= 0 ? `+${change}%` : `${change}%`) : null;
   
   return (
     <div className="bg-white/50 rounded-xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
@@ -92,15 +94,17 @@ export default function StatCard({
         </div>
       </div>
       
-      {/* Trend Indicator */}
-      <div className="flex items-center gap-1">
-        <span className={`text-sm font-medium ${getTrendColor()}`}>
-          {formattedChange}
-        </span>
-        {changeLabel && (
-          <span className="text-xs text-gray-500">{changeLabel}</span>
-        )}
-      </div>
+      {/* Trend Indicator - Only show if change is not null/undefined */}
+      {formattedChange != null && (
+        <div className="flex items-center gap-1">
+          <span className={`text-sm font-medium ${getTrendColor()}`}>
+            {formattedChange}
+          </span>
+          {changeLabel && (
+            <span className="text-xs text-gray-500">{changeLabel}</span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
