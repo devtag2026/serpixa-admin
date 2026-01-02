@@ -175,6 +175,11 @@ export default function ActivityLogs({ logs, pagination, isLoading, onPageChange
     }
   };
 
+  const formatPrice = (priceInCents) => {
+    if (!priceInCents && priceInCents !== 0) return "N/A";
+    return `$${(priceInCents / 100).toFixed(2)}`;
+  };
+
   const renderDetails = (action, details) => {
     if (!details || Object.keys(details).length === 0) return null;
 
@@ -224,12 +229,107 @@ export default function ActivityLogs({ logs, pagination, isLoading, onPageChange
       );
     }
 
-    // Generic details display
+    // Special handling for subscription_upgraded (plan changed)
+    if ((action === "subscription_upgraded" || action === "subscription_plan_changed") && details.previous_plan && details.new_plan) {
+      return (
+        <div className="mt-2 pt-2 border-t border-gray-200 space-y-2">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <div className="text-xs font-semibold text-gray-700 mb-1">Previous Plan</div>
+              <div className="text-xs text-gray-600">
+                <div className="font-medium">{details.previous_plan.name || "N/A"}</div>
+                <div className="text-gray-500">{formatPrice(details.previous_plan.price)}</div>
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-gray-700 mb-1">New Plan</div>
+              <div className="text-xs text-gray-600">
+                <div className="font-medium">{details.new_plan.name || "N/A"}</div>
+                <div className="text-gray-500">{formatPrice(details.new_plan.price)}</div>
+              </div>
+            </div>
+          </div>
+          {details.immediate !== undefined && (
+            <div className="text-xs text-gray-600">
+              <strong>Change Type:</strong> {details.immediate ? "Immediate" : "At period end"}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Special handling for subscription_cancelled
+    if (action === "subscription_cancelled") {
+      return (
+        <div className="mt-2 pt-2 border-t border-gray-200 space-y-1">
+          {details.immediate !== undefined && (
+            <div className="text-xs text-gray-600">
+              <strong>Cancel Type:</strong> {details.immediate ? "Immediate cancellation" : "Cancelled at period end"}
+            </div>
+          )}
+          {details.reason && (
+            <div className="text-xs text-gray-600">
+              <strong>Reason:</strong> {details.reason}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Special handling for refund
+    if (action === "refund_processed" && details.amount) {
+      return (
+        <div className="mt-2 pt-2 border-t border-gray-200 space-y-1">
+          <div className="text-xs text-gray-600">
+            <strong>Amount:</strong> {formatPrice(details.amount)}
+          </div>
+          {details.reason && (
+            <div className="text-xs text-gray-600">
+              <strong>Reason:</strong> {details.reason}
+            </div>
+          )}
+          {details.status && (
+            <div className="text-xs text-gray-600">
+              <strong>Status:</strong> <span className="capitalize">{details.status}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Generic details display - fallback to formatted key-value pairs
+    const detailsEntries = Object.entries(details).filter(([key]) => 
+      !['subscription_id', '_id', 'id'].includes(key)
+    );
+
+    if (detailsEntries.length === 0) return null;
+
     return (
-      <div className="mt-2 pt-2 border-t border-gray-200">
-        <pre className="text-xs text-gray-600 whitespace-pre-wrap">
-          {JSON.stringify(details, null, 2)}
-        </pre>
+      <div className="mt-2 pt-2 border-t border-gray-200 space-y-1">
+        {detailsEntries.map(([key, value]) => {
+          // Skip nested objects for generic display - they should have specific handlers
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            return null;
+          }
+          
+          const label = key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+          let displayValue = value;
+          
+          // Format common fields
+          if (key === 'amount' && typeof value === 'number') {
+            displayValue = formatPrice(value);
+          } else if (key === 'price' && typeof value === 'number') {
+            displayValue = formatPrice(value);
+          } else if (typeof value === 'boolean') {
+            displayValue = value ? 'Yes' : 'No';
+          }
+          
+          return (
+            <div key={key} className="text-xs text-gray-600">
+              <strong>{label}:</strong> {String(displayValue)}
+            </div>
+          );
+        })}
       </div>
     );
   };

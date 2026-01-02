@@ -7,10 +7,10 @@ import { useState, useEffect } from "react";
  */
 export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPending = false }) {
   const [credits, setCredits] = useState({
-    seo: user?.credits?.seo?.remaining || 0,
-    geo: user?.credits?.geo?.remaining || 0,
-    gbp: user?.credits?.gbp?.remaining || 0,
-    ai: user?.credits?.ai?.remaining || 0
+    seo: user?.credits?.seo?.total || 0,
+    geo: user?.credits?.geo?.total || 0,
+    gbp: user?.credits?.gbp?.total || 0,
+    ai: user?.credits?.ai?.total || 0
   });
   const [reason, setReason] = useState("");
 
@@ -18,10 +18,10 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
   useEffect(() => {
     if (user) {
       setCredits({
-        seo: user.credits?.seo?.remaining || 0,
-        geo: user.credits?.geo?.remaining || 0,
-        gbp: user.credits?.gbp?.remaining || 0,
-        ai: user.credits?.ai?.remaining || 0
+        seo: user.credits?.seo?.total || 0,  
+        geo: user.credits?.geo?.total || 0,  
+        gbp: user.credits?.gbp?.total || 0,  
+        ai: user.credits?.ai?.total || 0     
       });
       setReason("");
     }
@@ -45,26 +45,22 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
     {
       key: "seo",
       label: "SEO",
-      current: user.credits?.seo?.remaining || 0,
-      total: user.credits?.seo?.total || 0
+      current: user.credits?.seo?.total || 0  // Changed from 'total' to 'current' for consistency
     },
     {
       key: "geo",
       label: "GEO",
-      current: user.credits?.geo?.remaining || 0,
-      total: user.credits?.geo?.total || 0
+      current: user.credits?.geo?.total || 0  // Changed from 'total' to 'current'
     },
     {
       key: "gbp",
       label: "GBP",
-      current: user.credits?.gbp?.remaining || 0,
-      total: user.credits?.gbp?.total || 0
+      current: user.credits?.gbp?.total || 0  // Changed from 'total' to 'current'
     },
     {
       key: "ai",
       label: "AI",
-      current: user.credits?.ai?.remaining || 0,
-      total: user.credits?.ai?.total || 0
+      current: user.credits?.ai?.total || 0   // Changed from 'total' to 'current'
     }
   ];
 
@@ -93,7 +89,7 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-primary/5 to-primary/10">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">Adjust Credits</h2>
+              <h2 className="text-2xl font-bold text-gray-900">Adjust Addon Credits</h2>
               <p className="text-sm text-gray-600 mt-1">{user.name}</p>
             </div>
             <button
@@ -109,8 +105,9 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
             {/* Credits Grid - 2 columns */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               {creditTypes.map((creditType) => {
-                const newValue = credits[creditType.key];
-                const change = getChangeIndicator(creditType.current, newValue);
+                const newValue = credits[creditType.key] || 0;
+                const currentValue = creditType.current || 0;  // Ensure it's always a number
+                const change = getChangeIndicator(currentValue, newValue);
                 const ChangeIcon = change?.icon;
 
                 return (
@@ -129,7 +126,7 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
                     <input
                       type="number"
                       min="0"
-                      max={creditType.total}
+                      // Removed max attribute - addon credits don't have a max limit
                       value={newValue}
                       onChange={(e) => handleCreditChange(creditType.key, e.target.value)}
                       className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 bg-white focus:ring-2 focus:ring-primary focus:border-primary transition-all font-semibold text-gray-900"
@@ -137,11 +134,8 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
                     />
                     <div className="mt-1.5 flex items-center justify-between text-xs">
                       <span className="text-gray-500">
-                        Current: {creditType.current.toLocaleString()} / Max: {creditType.total.toLocaleString()}
+                       Current: {(currentValue || 0).toLocaleString()}
                       </span>
-                      {newValue > creditType.total && (
-                        <span className="text-red-600 font-medium">Exceeds limit!</span>
-                      )}
                     </div>
                   </div>
                 );

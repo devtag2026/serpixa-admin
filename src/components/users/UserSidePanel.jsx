@@ -361,76 +361,134 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="mb-4">
                     <h3 className="text-lg font-semibold text-gray-900">Credits</h3>
-                    <button
-                      onClick={() => onAdjustCredits(user)}
-                      className="px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
-                    >
-                      Adjust Credits
-                    </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    {Object.entries(user.credits).map(([key, credit]) => {
-                      // Color mapping matching frontend
-                      const colorMap = {
-                        seo: "#3b82f6", // Blue
-                        geo: "#10b981", // Green
-                        gbp: "#8b5cf6", // Purple
-                        ai: "#f59e0b"   // Amber/Orange
-                      };
-                      const color = colorMap[key] || "#3b82f6";
-                      
-                      // Calculate percentages for progress bars
-                      const totalCredits = credit.total || 0;
-                      const usedCredits = credit.used || 0;
-                      const planLimit = credit.planLimit || 0;
-                      const remainingCredits = credit.remaining || 0;
-                      
-                      // Show progress based on remaining vs total (for addon credits)
-                      const progressPercent = totalCredits > 0 
-                        ? Math.min(100, (remainingCredits / totalCredits) * 100)
-                        : 0;
-                      
-                      return (
-                        <div key={key} className="bg-gray-50 rounded-lg p-4">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-gray-700 uppercase">{key}</span>
-                          </div>
-                          
-                          {/* Used / Plan Limit / Remaining */}
-                          <div className="space-y-1.5 mb-3">
-                            <div className="flex justify-between text-xs">
-                              <span className="text-gray-600">Used:</span>
-                              <span className="font-semibold text-gray-900">{usedCredits.toLocaleString()}</span>
+                  
+                  {/* Subscription Plan Credits */}
+                  <div className="mb-6">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Subscription Plan Credits</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      {Object.entries(user.credits).map(([key, credit]) => {
+                        // Color mapping matching frontend
+                        const colorMap = {
+                          seo: "#3b82f6", // Blue
+                          geo: "#10b981", // Green
+                          gbp: "#8b5cf6", // Purple
+                          ai: "#f59e0b"   // Amber/Orange
+                        };
+                        const color = colorMap[key] || "#3b82f6";
+                        
+                        // Calculate percentages for progress bars
+                        const usedCredits = credit.used || 0;
+                        const planLimit = credit.planLimit || 0;
+                        const remainingCredits = credit.remaining || 0;
+                        
+                        // Show progress based on subscription plan usage (used / planLimit)
+                        const progressPercent = planLimit > 0 
+                          ? Math.min(100, (usedCredits / planLimit) * 100)
+                          : 0;
+                        
+                        return (
+                          <div key={key} className="bg-gray-50 rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-gray-700 uppercase">{key}</span>
                             </div>
-                            {planLimit > 0 && (
+                            
+                            {/* Used / Plan Limit / Remaining */}
+                            <div className="space-y-1.5 mb-3">
                               <div className="flex justify-between text-xs">
-                                <span className="text-gray-600">Plan Limit:</span>
-                                <span className="font-semibold text-gray-900">{planLimit.toLocaleString()}</span>
+                                <span className="text-gray-600">Used:</span>
+                                <span className="font-semibold text-gray-900">{usedCredits.toLocaleString()}</span>
+                              </div>
+                              {planLimit > 0 && (
+                                <div className="flex justify-between text-xs">
+                                  <span className="text-gray-600">Plan Limit:</span>
+                                  <span className="font-semibold text-gray-900">{planLimit.toLocaleString()}</span>
+                                </div>
+                              )}
+                              <div className="flex justify-between text-xs">
+                                <span className="text-gray-600">Remaining:</span>
+                                <span className="font-semibold text-gray-900">{remainingCredits.toLocaleString()}</span>
+                              </div>
+                            </div>
+                            
+                            {/* Progress bar - shows subscription plan usage */}
+                            {planLimit > 0 && (
+                              <div className="w-full bg-gray-200 rounded-full h-2">
+                                <div
+                                  className="h-2 rounded-full transition-all"
+                                  style={{ 
+                                    width: `${progressPercent}%`,
+                                    backgroundColor: color
+                                  }}
+                                ></div>
                               </div>
                             )}
-                            <div className="flex justify-between text-xs">
-                              <span className="text-gray-600">Remaining:</span>
-                              <span className="font-semibold text-gray-900">{remainingCredits.toLocaleString()}</span>
-                            </div>
                           </div>
-                          
-                          {/* Progress bar */}
-                          {totalCredits > 0 && (
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div
-                                className="h-2 rounded-full transition-all"
-                                style={{ 
-                                  width: `${progressPercent}%`,
-                                  backgroundColor: color
-                                }}
-                              ></div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Addon Credits */}
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-sm font-semibold text-gray-700">Addon Credits</h4>
+                      <button
+                        onClick={() => onAdjustCredits(user)}
+                        className="px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+                      >
+                        Adjust Addons
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      {Object.entries(user.credits).map(([key, credit]) => {
+                        // Color mapping matching frontend
+                        const colorMap = {
+                          seo: "#3b82f6", // Blue
+                          geo: "#10b981", // Green
+                          gbp: "#8b5cf6", // Purple
+                          ai: "#f59e0b"   // Amber/Orange
+                        };
+                        const color = colorMap[key] || "#3b82f6";
+                        const addonCredits = credit.total || 0; // Addon credits (purchased separately)
+                        
+                        return (
+                          <div key={`addon-${key}`} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-gray-700 uppercase">{key}</span>
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                            
+                            {/* Addon Credits Value */}
+                            <div className="mb-3">
+                              <div className="flex justify-between items-center">
+                                <span className="text-xs text-gray-600">Available:</span>
+                                <span className="text-lg font-bold text-gray-900">{addonCredits.toLocaleString()}</span>
+                              </div>
+                            </div>
+                            
+                            {/* Visual indicator */}
+                            {addonCredits > 0 && (
+                              <div className="w-full bg-gray-200 rounded-full h-2">
+                                <div
+                                  className="h-2 rounded-full transition-all opacity-60"
+                                  style={{ 
+                                    width: "100%",
+                                    backgroundColor: color
+                                  }}
+                                ></div>
+                              </div>
+                            )}
+                            {addonCredits === 0 && (
+                              <div className="w-full bg-gray-200 rounded-full h-2">
+                                <div className="h-2 rounded-full bg-gray-300"></div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
