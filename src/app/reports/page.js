@@ -50,11 +50,11 @@ export default function ReportsPage() {
         <ReportsStatsCards stats={stats} isLoading={isLoadingAnalytics} />
 
         {/* Audit Metrics Chart */}
-        <AuditMetricsChart 
+        {/* <AuditMetricsChart 
           data={chartPeriod === "year" ? auditCompletionData.monthly : auditCompletionData.daily}
           period={chartPeriod}
           onPeriodChange={setChartPeriod}
-        />
+        /> */}
 
         {/* Most Active Users */}
         <ActiveUsersTable users={activeUsers} />

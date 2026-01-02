@@ -55,7 +55,8 @@ export default function UserFilters({
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
-            <option value="trial">Trial</option>
+            <option value="verified">Verified</option>
+            <option value="unverified">Unverified</option>
           </select>
 
           {/* Clear Filters Button */}

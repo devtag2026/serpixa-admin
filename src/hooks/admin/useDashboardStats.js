@@ -200,22 +200,15 @@ export function transformSubscriptionsByPlan(subscriptionsByPlan) {
   }
 
   return subscriptionsByPlan.map((plan) => {
-    // API provides: _id, planName, count
-    // Component needs: planId, planName, totalUsers, activeUsers, totalAudits, avgAuditsPerUser, totalRevenue, growth
+    // API provides: planName, count
+    // Component needs: planId, planName, count
     
     const planId = mapPlanNameToPlanId(plan.planName);
-    const totalUsers = plan.count || 0;
     
-    // Dummy data for fields not available from API
     return {
       planId: planId,
       planName: plan.planName || "Unknown Plan",
-      totalUsers: totalUsers,
-      activeUsers: totalUsers, // Assume all subscriptions are active (since API filters for active/trial/lifetime)
-      totalAudits: 0, // Dummy data - API doesn't provide audit counts per plan
-      avgAuditsPerUser: 0, // Dummy data
-      totalRevenue: 0, // Dummy data - API doesn't provide revenue per plan
-      growth: 0, // Dummy data
+      count: plan.count || 0,
     };
   });
 }

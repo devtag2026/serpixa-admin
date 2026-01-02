@@ -36,10 +36,15 @@ export default function UsersPage() {
 
 
   // Map frontend status filter to backend format
+  // Backend supports: 'verified', 'unverified', 'active', 'suspended'
+  // All status filtering is handled server-side
   const backendStatusFilter = useMemo(() => {
     if (statusFilter === "verified") return "verified";
     if (statusFilter === "unverified") return "unverified";
-    return ""; // Backend doesn't support 'active', 'suspended', 'trial' - we'll filter on frontend
+    if (statusFilter === "active") return "active";
+    if (statusFilter === "suspended") return "suspended";
+    // 'all' returns empty string to show all users
+    return "";
   }, [statusFilter]);
 
   // Fetch users from API
@@ -57,17 +62,15 @@ export default function UsersPage() {
     return transformUsersList(usersData);
   }, [usersData]);
 
-  // Filter users by plan and status (frontend filtering for features not supported by backend)
+  // Filter users by plan (client-side filtering)
+  // All status filtering is handled server-side by backend
   const filteredUsers = useMemo(() => {
     return apiUsers.filter((user) => {
       const matchesPlan = planFilter === "all" || user.planId === planFilter;
-      // Filter by subscription status (active, suspended, trial) on frontend
-      // Backend only supports email verification status filtering
-      const matchesStatus = statusFilter === "all" || user.status === statusFilter;
-
-      return matchesPlan && matchesStatus;
+      // Status is already filtered by backend, no need for client-side status filtering
+      return matchesPlan;
     });
-  }, [apiUsers, planFilter, statusFilter]);
+  }, [apiUsers, planFilter]);
 
   // Fetch selected user details
   const { data: selectedUserData, isLoading: isLoadingUser } = useUser(selectedUserId);
