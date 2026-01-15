@@ -1,0 +1,168 @@
+{
+  "title": "Facturation et abonnements",
+  "subtitle": "Gérer les abonnements, les paiements et les intégrations Stripe",
+  "loading": {
+    "subscriptionStats": "Chargement des statistiques d'abonnement...",
+    "subscriptions": "Chargement des abonnements...",
+    "plans": "Chargement des plans..."
+  },
+  "error": {
+    "loadingSubscriptions": "Erreur lors du chargement des abonnements",
+    "failedToLoad": "Échec du chargement des abonnements. Veuillez réessayer.",
+    "subscriptionNotFound": "Abonnement introuvable",
+    "pleaseSelectPlan": "Veuillez sélectionner un plan"
+  },
+  "stats": {
+    "totalSubscriptions": "Abonnements totaux",
+    "activeSubscriptions": "Abonnements actifs",
+    "monthlyRecurringRevenue": "Revenus récurrents mensuels (MRR)",
+    "cancelledSubscriptions": "Abonnements annulés",
+    "vsLastMonth": "vs le mois dernier"
+  },
+  "filters": {
+    "searchPlaceholder": "Rechercher par nom d'utilisateur ou email...",
+    "allPlans": "Tous les plans",
+    "starterPlan": "Plan Starter",
+    "premiumPlan": "Plan Premium",
+    "allStatus": "Tous les statuts",
+    "active": "Actif",
+    "trial": "Essai",
+    "pastDue": "En retard",
+    "canceled": "Annulé",
+    "unpaid": "Impayé",
+    "allPeriods": "Toutes les périodes",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "oneTime": "Unique",
+    "clear": "Effacer"
+  },
+  "table": {
+    "user": "Utilisateur",
+    "plan": "Plan",
+    "status": "Statut",
+    "amount": "Montant",
+    "actions": "Actions",
+    "noSubscriptionsFound": "Aucun abonnement trouvé"
+  },
+  "pagination": {
+    "showing": "Affichage de {start} à {end} sur {total} abonnements",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "status": {
+    "active": "Actif",
+    "trial": "Essai",
+    "pastDue": "En retard",
+    "canceled": "Annulé",
+    "unpaid": "Impayé"
+  },
+  "plans": {
+    "starterPlan": "Plan Starter",
+    "premiumPlan": "Plan Premium",
+    "basic": "Basique",
+    "pro": "Pro",
+    "enterprise": "Entreprise",
+    "noPlan": "Aucun plan"
+  },
+  "billingPeriod": {
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "oneTime": "Unique"
+  },
+  "subscriptionDetail": {
+    "cancelSubscription": "Annuler l'abonnement",
+    "processRefund": "Traiter le remboursement",
+    "adjustPlan": "Ajuster le plan",
+    "renewal": "Renouvellement",
+    "tabs": {
+      "overview": "Vue d'ensemble",
+      "payments": "Paiements et historique",
+      "stripe": "Détails Stripe"
+    },
+    "overview": {
+      "subscriptionInformation": "Informations d'abonnement",
+      "plan": "Plan",
+      "billingPeriod": "Période de facturation",
+      "currentPeriodStart": "Début de la période actuelle",
+      "currentPeriodEnd": "Fin de la période actuelle",
+      "trialEnds": "Fin de l'essai",
+      "cancellation": "Annulation",
+      "cancelsAtPeriodEnd": "S'annule à la fin de la période",
+      "canceledAt": "Annulé le",
+      "failedPayments": "Paiements échoués",
+      "failedPayment": "paiement échoué",
+      "failedPaymentsPlural": "paiements échoués",
+      "last": "Dernier : {date}"
+    },
+    "payments": {
+      "paymentHistory": "Historique des paiements",
+      "lastPayment": "Dernier paiement",
+      "noPaymentsYet": "Aucun paiement pour le moment",
+      "paid": "Payé",
+      "failedPayment": "Paiement échoué",
+      "failed": "Échoué",
+      "addOnPurchases": "Achats d'extensions",
+      "noAddOnPurchases": "Aucun achat d'extension",
+      "upcomingPayments": "Paiements à venir",
+      "nextPayment": "Prochain paiement"
+    },
+    "stripe": {
+      "stripeInformation": "Informations Stripe",
+      "stripeCustomerId": "ID client Stripe",
+      "subscriptionId": "ID d'abonnement",
+      "paymentIntentId": "ID d'intention de paiement",
+      "openInStripeDashboard": "Ouvrir dans le tableau de bord Stripe"
+    }
+  },
+  "refundModal": {
+    "title": "Traiter le remboursement",
+    "warning": "Avertissement de remboursement",
+    "warningMessage": "Cette action traitera un remboursement via Stripe. Le remboursement sera émis sur la méthode de paiement d'origine du client.",
+    "lastPaymentAmount": "Montant du dernier paiement",
+    "paymentDate": "Date de paiement",
+    "refundType": "Type de remboursement",
+    "fullRefund": "Remboursement complet",
+    "partialRefund": "Remboursement partiel",
+    "customAmount": "Montant personnalisé",
+    "refundAmount": "Montant du remboursement",
+    "required": "*",
+    "maximum": "Maximum : {amount}",
+    "reasonForRefund": "Raison du remboursement",
+    "reasonPlaceholder": "Entrez la raison du remboursement (minimum 5 caractères)...",
+    "minimumCharacters": "Minimum 5 caractères requis",
+    "cancel": "Annuler",
+    "processRefund": "Traiter le remboursement",
+    "processing": "Traitement...",
+    "errors": {
+      "reasonRequired": "La raison du remboursement est requise",
+      "reasonMinLength": "La raison doit contenir au moins 5 caractères",
+      "amountPositive": "Le montant doit être un nombre positif",
+      "amountExceeded": "Le montant ne peut pas dépasser {amount}"
+    }
+  },
+  "cancelSubscription": {
+    "title": "Annuler l'abonnement",
+    "confirmMessage": "Êtes-vous sûr de vouloir annuler l'abonnement de {name} ? Choisissez comment procéder :",
+    "cancelAtPeriodEnd": "Annuler à la fin de la période",
+    "cancelAtPeriodEndDescription": "L'utilisateur conservera l'accès jusqu'à la fin de la période de facturation actuelle ({date}). C'est recommandé dans la plupart des cas.",
+    "cancelImmediately": "Annuler immédiatement",
+    "cancelImmediatelyDescription": "L'utilisateur perdra l'accès immédiatement. Cette action ne peut pas être annulée. Utilisez avec prudence.",
+    "note": "Note :",
+    "notePeriodEnd": "Cette action créera une entrée dans le journal d'activité. L'abonnement restera actif jusqu'à la fin de la période.",
+    "noteImmediate": "Cette action créera une entrée dans le journal d'activité. L'accès sera révoqué immédiatement.",
+    "cancel": "Annuler",
+    "cancelAtPeriodEndButton": "Annuler à la fin de la période",
+    "cancelImmediatelyButton": "Annuler immédiatement",
+    "cancelling": "Annulation..."
+  },
+  "adjustPlan": {
+    "title": "Ajuster le plan",
+    "currentPlan": "Plan actuel : {plan} ({period})",
+    "noPlansAvailable": "Aucun plan disponible",
+    "currentPlanLabel": "Plan actuel",
+    "month": "mois",
+    "cancel": "Annuler",
+    "updatePlan": "Mettre à jour le plan",
+    "updating": "Mise à jour..."
+  }
+}

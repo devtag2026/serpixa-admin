@@ -1,0 +1,168 @@
+{
+  "title": "Billing & Subscriptions",
+  "subtitle": "Manage subscriptions, payments, and Stripe integrations",
+  "loading": {
+    "subscriptionStats": "Loading subscription stats...",
+    "subscriptions": "Loading subscriptions...",
+    "plans": "Loading plans..."
+  },
+  "error": {
+    "loadingSubscriptions": "Error loading subscriptions",
+    "failedToLoad": "Failed to load subscriptions. Please try again.",
+    "subscriptionNotFound": "Subscription not found",
+    "pleaseSelectPlan": "Please select a plan"
+  },
+  "stats": {
+    "totalSubscriptions": "Total Subscriptions",
+    "activeSubscriptions": "Active Subscriptions",
+    "monthlyRecurringRevenue": "Monthly Recurring Revenue (MRR)",
+    "cancelledSubscriptions": "Cancelled Subscriptions",
+    "vsLastMonth": "vs last month"
+  },
+  "filters": {
+    "searchPlaceholder": "Search by user name or email...",
+    "allPlans": "All Plans",
+    "starterPlan": "Starter Plan",
+    "premiumPlan": "Premium Plan",
+    "allStatus": "All Status",
+    "active": "Active",
+    "trial": "Trial",
+    "pastDue": "Past Due",
+    "canceled": "Canceled",
+    "unpaid": "Unpaid",
+    "allPeriods": "All Periods",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "oneTime": "One Time",
+    "clear": "Clear"
+  },
+  "table": {
+    "user": "User",
+    "plan": "Plan",
+    "status": "Status",
+    "amount": "Amount",
+    "actions": "Actions",
+    "noSubscriptionsFound": "No subscriptions found"
+  },
+  "pagination": {
+    "showing": "Showing {start} to {end} of {total} subscriptions",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "status": {
+    "active": "Active",
+    "trial": "Trial",
+    "pastDue": "Past Due",
+    "canceled": "Canceled",
+    "unpaid": "Unpaid"
+  },
+  "plans": {
+    "starterPlan": "Starter Plan",
+    "premiumPlan": "Premium Plan",
+    "basic": "Basic",
+    "pro": "Pro",
+    "enterprise": "Enterprise",
+    "noPlan": "No Plan"
+  },
+  "billingPeriod": {
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "oneTime": "One Time"
+  },
+  "subscriptionDetail": {
+    "cancelSubscription": "Cancel Subscription",
+    "processRefund": "Process Refund",
+    "adjustPlan": "Adjust Plan",
+    "renewal": "Renewal",
+    "tabs": {
+      "overview": "Overview",
+      "payments": "Payments & History",
+      "stripe": "Stripe Details"
+    },
+    "overview": {
+      "subscriptionInformation": "Subscription Information",
+      "plan": "Plan",
+      "billingPeriod": "Billing Period",
+      "currentPeriodStart": "Current Period Start",
+      "currentPeriodEnd": "Current Period End",
+      "trialEnds": "Trial Ends",
+      "cancellation": "Cancellation",
+      "cancelsAtPeriodEnd": "Cancels at period end",
+      "canceledAt": "Canceled At",
+      "failedPayments": "Failed Payments",
+      "failedPayment": "failed payment",
+      "failedPaymentsPlural": "failed payments",
+      "last": "Last: {date}"
+    },
+    "payments": {
+      "paymentHistory": "Payment History",
+      "lastPayment": "Last Payment",
+      "noPaymentsYet": "No payments yet",
+      "paid": "Paid",
+      "failedPayment": "Failed Payment",
+      "failed": "Failed",
+      "addOnPurchases": "Add-On Purchases",
+      "noAddOnPurchases": "No add-on purchases",
+      "upcomingPayments": "Upcoming Payments",
+      "nextPayment": "Next Payment"
+    },
+    "stripe": {
+      "stripeInformation": "Stripe Information",
+      "stripeCustomerId": "Stripe Customer ID",
+      "subscriptionId": "Subscription ID",
+      "paymentIntentId": "Payment Intent ID",
+      "openInStripeDashboard": "Open in Stripe Dashboard"
+    }
+  },
+  "refundModal": {
+    "title": "Process Refund",
+    "warning": "Refund Warning",
+    "warningMessage": "This action will process a refund through Stripe. The refund will be issued to the customer's original payment method.",
+    "lastPaymentAmount": "Last Payment Amount",
+    "paymentDate": "Payment Date",
+    "refundType": "Refund Type",
+    "fullRefund": "Full Refund",
+    "partialRefund": "Partial Refund",
+    "customAmount": "Custom amount",
+    "refundAmount": "Refund Amount",
+    "required": "*",
+    "maximum": "Maximum: {amount}",
+    "reasonForRefund": "Reason for Refund",
+    "reasonPlaceholder": "Enter reason for refund (minimum 5 characters)...",
+    "minimumCharacters": "Minimum 5 characters required",
+    "cancel": "Cancel",
+    "processRefund": "Process Refund",
+    "processing": "Processing...",
+    "errors": {
+      "reasonRequired": "Refund reason is required",
+      "reasonMinLength": "Reason must be at least 5 characters",
+      "amountPositive": "Amount must be a positive number",
+      "amountExceeded": "Amount cannot exceed {amount}"
+    }
+  },
+  "cancelSubscription": {
+    "title": "Cancel Subscription",
+    "confirmMessage": "Are you sure you want to cancel {name}'s subscription? Choose how you want to proceed:",
+    "cancelAtPeriodEnd": "Cancel at Period End",
+    "cancelAtPeriodEndDescription": "User will keep access until the current billing period ends ({date}). This is recommended for most cases.",
+    "cancelImmediately": "Cancel Immediately",
+    "cancelImmediatelyDescription": "User will lose access right away. This action cannot be undone. Use with caution.",
+    "note": "Note:",
+    "notePeriodEnd": "This action will create an activity log entry. The subscription will remain active until the period ends.",
+    "noteImmediate": "This action will create an activity log entry. Access will be revoked immediately.",
+    "cancel": "Cancel",
+    "cancelAtPeriodEndButton": "Cancel at Period End",
+    "cancelImmediatelyButton": "Cancel Immediately",
+    "cancelling": "Cancelling..."
+  },
+  "adjustPlan": {
+    "title": "Adjust Plan",
+    "currentPlan": "Current Plan: {plan} ({period})",
+    "noPlansAvailable": "No plans available",
+    "currentPlanLabel": "Current Plan",
+    "month": "month",
+    "cancel": "Cancel",
+    "updatePlan": "Update Plan",
+    "updating": "Updating..."
+  }
+}

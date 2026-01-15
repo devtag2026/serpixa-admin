@@ -5,8 +5,7 @@ import AuditStatsCards from "@/components/audits/AuditStatsCards";
 import AuditFilters from "@/components/audits/AuditFilters";
 import AuditsTable from "@/components/audits/AuditsTable";
 import AuditDetailModal from "@/components/audits/AuditDetailModal";
-import { dummyAudits, getAuditStats } from "@/data/auditsData";
-import { useAudits, transformAuditsList } from "@/hooks/audit/useAudits";
+import { useAudits, useAuditStats, transformAuditsList } from "@/hooks/audit/useAudits";
 import { useUsers } from "@/hooks/user/useUsers";
 import { HiExclamationCircle } from "react-icons/hi";
 
@@ -45,8 +44,8 @@ export default function AuditsPage() {
     return transformAuditsList(auditsData, typeFilter);
   }, [auditsData, typeFilter]);
 
-  // Keep stats using dummy data (no backend endpoint for stats)
-  const stats = getAuditStats(dummyAudits);
+  // Fetch audit stats from backend
+  const { data: auditStats, isLoading: isLoadingAuditStats } = useAuditStats();
 
   // Reset page when filters change
   useEffect(() => {
@@ -77,8 +76,17 @@ export default function AuditsPage() {
       subtitle="Access complete list of all audits performed by users"
     >
       <div className="space-y-6">
-        {/* Stats Cards - Using dummy data (no backend endpoint) */}
-        <AuditStatsCards stats={stats} />
+        {/* Stats Cards */}
+        {isLoadingAuditStats ? (
+          <div className="bg-white/60 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-gray-100">
+            <div className="flex items-center gap-3 text-gray-600">
+              <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+              <span>Loading audit stats...</span>
+            </div>
+          </div>
+        ) : (
+          <AuditStatsCards stats={auditStats} />
+        )}
 
         {/* Filters */}
         <AuditFilters
@@ -117,38 +125,43 @@ export default function AuditsPage() {
           </div>
         )}
 
-        {/* Audits Table */}
+        {/* Table Container with Scrollable Area */}
         {!isLoading && !isError && (
-          <AuditsTable
-            audits={apiAudits}
-            onAuditClick={handleAuditClick}
-            onActionClick={handleActionClick}
-          />
-        )}
-
-        {/* Pagination */}
-        {!isLoading && !isError && pagination && pagination.totalPages > 1 && (
-          <div className="bg-white/60 backdrop-blur-sm rounded-xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
-            <div className="text-sm text-gray-600">
-              Showing {((pagination.page - 1) * pagination.limit) + 1} to{" "}
-              {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} audits
+          <div className="bg-white/60 backdrop-blur-sm rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+            {/* Scrollable Table Area */}
+            <div className="overflow-y-auto max-h-[calc(100vh-500px)] min-h-[400px] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <AuditsTable
+                audits={apiAudits}
+                onAuditClick={handleAuditClick}
+                onActionClick={handleActionClick}
+              />
             </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={pagination.page === 1}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-              <button
-                onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
-                disabled={pagination.page === pagination.totalPages}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
-            </div>
+            
+            {/* Sticky Pagination at Bottom */}
+            {pagination && pagination.totalPages > 1 && (
+              <div className="bg-gray-50/80 backdrop-blur-sm border-t border-gray-200 p-4 flex items-center justify-between sticky bottom-0 z-10">
+                <div className="text-sm text-gray-600">
+                  Showing {((pagination.page - 1) * pagination.limit) + 1} to{" "}
+                  {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} audits
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={pagination.page === 1}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
+                    disabled={pagination.page === pagination.totalPages}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

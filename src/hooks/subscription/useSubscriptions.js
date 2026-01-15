@@ -6,6 +6,23 @@ import { toast } from "react-hot-toast";
 import { subscriptionKeys } from "./subscriptionKeys";
 
 /**
+ * Hook to fetch subscription statistics
+ * @returns {Object} Query object with subscription stats data, isLoading, isError, error
+ */
+export function useSubscriptionStats() {
+  return useQuery({
+    queryKey: subscriptionKeys.stats(),
+    queryFn: async () => {
+      const response = await AdminService.getSubscriptionStats();
+      const { data } = handleResponse(response);
+      return data;
+    },
+    staleTime: 60 * 1000, // Consider data fresh for 1 minute
+    refetchOnWindowFocus: false,
+  });
+}
+
+/**
  * Hook to fetch available plans from API
  * @param {string} type - Plan type: 'subscription' or 'addon' (default: 'subscription')
  * @returns {Object} Query object with plans data, isLoading, isError, error

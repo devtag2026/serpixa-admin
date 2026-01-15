@@ -1,6 +1,7 @@
 "use client";
 import { HiSearch, HiX } from "react-icons/hi";
 import { useState } from "react";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * BillingFilters - Search and filter bar for subscriptions
@@ -16,6 +17,7 @@ export default function BillingFilters({
   onBillingPeriodFilterChange,
   onClearFilters 
 }) {
+  const { t } = useTranslation();
   const hasActiveFilters = searchQuery || planFilter !== "all" || statusFilter !== "all" || billingPeriodFilter !== "all";
 
   return (
@@ -27,7 +29,7 @@ export default function BillingFilters({
             <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
-              placeholder="Search by user name or email..."
+              placeholder={t("billing.filters.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white/80"
@@ -43,9 +45,9 @@ export default function BillingFilters({
             onChange={(e) => onPlanFilterChange(e.target.value)}
             className="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white/80 text-sm font-medium text-gray-700"
           >
-            <option value="all">All Plans</option>
-            <option value="starter-plan">Starter Plan</option>
-            <option value="premium-plan">Premium Plan</option>
+            <option value="all">{t("billing.filters.allPlans")}</option>
+            <option value="starter-plan">{t("billing.filters.starterPlan")}</option>
+            <option value="premium-plan">{t("billing.filters.premiumPlan")}</option>
           </select>
 
           {/* Status Filter */}
@@ -54,12 +56,12 @@ export default function BillingFilters({
             onChange={(e) => onStatusFilterChange(e.target.value)}
             className="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white/80 text-sm font-medium text-gray-700"
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="trial">Trial</option>
-            <option value="past_due">Past Due</option>
-            <option value="canceled">Canceled</option>
-            <option value="unpaid">Unpaid</option>
+            <option value="all">{t("billing.filters.allStatus")}</option>
+            <option value="active">{t("billing.filters.active")}</option>
+            <option value="trial">{t("billing.filters.trial")}</option>
+            <option value="past_due">{t("billing.filters.pastDue")}</option>
+            <option value="canceled">{t("billing.filters.canceled")}</option>
+            <option value="unpaid">{t("billing.filters.unpaid")}</option>
           </select>
 
           {/* Billing Period Filter */}
@@ -68,10 +70,10 @@ export default function BillingFilters({
             onChange={(e) => onBillingPeriodFilterChange(e.target.value)}
             className="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white/80 text-sm font-medium text-gray-700"
           >
-            <option value="all">All Periods</option>
-            <option value="monthly">Monthly</option>
-            <option value="yearly">Yearly</option>
-            <option value="one_time">One Time</option>
+            <option value="all">{t("billing.filters.allPeriods")}</option>
+            <option value="monthly">{t("billing.filters.monthly")}</option>
+            <option value="yearly">{t("billing.filters.yearly")}</option>
+            <option value="one_time">{t("billing.filters.oneTime")}</option>
           </select>
 
           {/* Clear Filters Button */}
@@ -81,7 +83,7 @@ export default function BillingFilters({
               className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 text-sm font-medium text-gray-700"
             >
               <HiX className="w-4 h-4" />
-              Clear
+              {t("billing.filters.clear")}
             </button>
           )}
         </div>

@@ -13,7 +13,9 @@ import {
   HiChevronLeft,
   HiChevronRight,
   HiX,
+  HiClipboardList,
 } from "react-icons/hi";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * Admin Sidebar Component
@@ -21,6 +23,7 @@ import {
  */
 export default function Sidebar({ isMobileOpen = false, onMobileClose }) {
   const pathname = usePathname();
+  const { t } = useTranslation();
   
   // Collapsible sidebar state
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -40,50 +43,56 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }) {
   // Computed: sidebar is expanded only if not collapsed (no auto-expand on hover)
   const isExpanded = !isCollapsed;
 
-  // Admin menu items
+  // Admin menu items - labels are translated
   const menuItems = [
     {
       key: "dashboard",
       icon: HiHome,
-      label: "Dashboard",
+      label: t("common.navigation.dashboard"),
       href: "/",
     },
     {
       key: "users",
       icon: HiUsers,
-      label: "Users",
+      label: t("common.navigation.users"),
       href: "/users",
     },
     {
       key: "audits",
       icon: HiDocumentSearch,
-      label: "Audits",
+      label: t("common.navigation.audits"),
       href: "/audits",
     },
     {
       key: "billing",
       icon: HiCreditCard,
-      label: "Billing",
+      label: t("common.navigation.billing"),
       href: "/billing",
+    },
+    {
+      key: "plans",
+      icon: HiClipboardList,
+      label: t("common.navigation.plans"),
+      href: "/plans",
     },
     {
       key: "reports",
       icon: HiDocumentReport,
-      label: "Reports",
+      label: t("common.navigation.reports"),
       href: "/reports",
     },
-    {
-      key: "notifications",
-      icon: HiBell,
-      label: "Notifications",
-      href: "/notifications",
-    },
-    {
-      key: "settings",
-      icon: HiCog,
-      label: "System Settings",
-      href: "/settings",
-    },
+    // {
+    //   key: "notifications",
+    //   icon: HiBell,
+    //   label: t("common.navigation.notifications"),
+    //   href: "/notifications",
+    // },
+    // {
+    //   key: "settings",
+    //   icon: HiCog,
+    //   label: t("common.navigation.settings"),
+    //   href: "/settings",
+    // },
   ];
 
   // Load collapsed state from localStorage on mount

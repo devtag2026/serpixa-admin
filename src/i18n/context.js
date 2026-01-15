@@ -1,13 +1,86 @@
 "use client";
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
 
-// Lazy-load translation files - only load what's needed
+// Lazy-load translation files - load all page files and merge them
 const translationLoaders = {
-  en: () => import("./locales/en.json"),
-  fr: () => import("./locales/fr.json"),
-  nl: () => import("./locales/nl.json"),
-  'nl-be': () => import("./locales/nl-be.json"),
-  'be-fr': () => import("./locales/be-fr.json"),
+  en: async () => {
+    const [
+      common,
+      dashboard,
+      login,
+      users,
+      audits,
+      billing,
+      reports,
+      plans,
+      settings,
+      notifications
+    ] = await Promise.all([
+      import("./locales/en/common.json"),
+      import("./locales/en/dashboard.json"),
+      import("./locales/en/login.json"),
+      import("./locales/en/users.json"),
+      import("./locales/en/audits.json"),
+      import("./locales/en/billing.json"),
+      import("./locales/en/reports.json"),
+      import("./locales/en/plans.json"),
+      import("./locales/en/settings.json"),
+      import("./locales/en/notifications.json")
+    ]);
+    
+    // Merge all translation files into one object
+    return {
+      common: common.default || common,
+      dashboard: dashboard.default || dashboard,
+      login: login.default || login,
+      users: users.default || users,
+      audits: audits.default || audits,
+      billing: billing.default || billing,
+      reports: reports.default || reports,
+      plans: plans.default || plans,
+      settings: settings.default || settings,
+      notifications: notifications.default || notifications
+    };
+  },
+  fr: async () => {
+    const [
+      common,
+      dashboard,
+      login,
+      users,
+      audits,
+      billing,
+      reports,
+      plans,
+      settings,
+      notifications
+    ] = await Promise.all([
+      import("./locales/fr/common.json"),
+      import("./locales/fr/dashboard.json"),
+      import("./locales/fr/login.json"),
+      import("./locales/fr/users.json"),
+      import("./locales/fr/audits.json"),
+      import("./locales/fr/billing.json"),
+      import("./locales/fr/reports.json"),
+      import("./locales/fr/plans.json"),
+      import("./locales/fr/settings.json"),
+      import("./locales/fr/notifications.json")
+    ]);
+    
+    // Merge all translation files into one object
+    return {
+      common: common.default || common,
+      dashboard: dashboard.default || dashboard,
+      login: login.default || login,
+      users: users.default || users,
+      audits: audits.default || audits,
+      billing: billing.default || billing,
+      reports: reports.default || reports,
+      plans: plans.default || plans,
+      settings: settings.default || settings,
+      notifications: notifications.default || notifications
+    };
+  }
 };
 
 // Cache for loaded translations
@@ -25,25 +98,60 @@ export function I18nProvider({ children, locale: initialLocale = "en" }) {
     return initialLocale;
   };
 
-  const [locale, setLocale] = useState(() => getInitialLocale());
-  const [translations, setTranslations] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const initialLocaleValue = getInitialLocale();
+  
+  // Initialize translations from cache if available (prevents showing keys on first render)
+  const [locale, setLocale] = useState(initialLocaleValue);
+  const [translations, setTranslations] = useState(() => translationsCache[initialLocaleValue] || null);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(!!translationsCache[initialLocaleValue]);
+  const [isLoading, setIsLoading] = useState(!translationsCache[initialLocaleValue]);
+
+  // Supported locales for preloading
+  const supportedLocales = ['en', 'fr'];
+
+  // Preload all languages in parallel on mount (prevents flash of keys on language switch)
+  useEffect(() => {
+    const preloadAllLanguages = async () => {
+      const loadPromises = supportedLocales.map(async (lang) => {
+        if (!translationsCache[lang]) {
+          try {
+            const loader = translationLoaders[lang];
+            const loadedTranslations = await loader();
+            translationsCache[lang] = loadedTranslations;
+          } catch (error) {
+            console.error(`Failed to preload ${lang}:`, error);
+          }
+        }
+      });
+      
+      await Promise.all(loadPromises);
+    };
+    
+    preloadAllLanguages();
+  }, []); // Only run once on mount
 
   // Load translations for the current locale
   useEffect(() => {
-    const loadTranslations = async () => {
-      // Check cache first
-      if (translationsCache[locale]) {
-        setTranslations(translationsCache[locale]);
-        setIsLoading(false);
-        return;
+    // Check cache FIRST - if cached, use immediately (synchronous, no loading state)
+    if (translationsCache[locale]) {
+      setTranslations(translationsCache[locale]);
+      setIsLoading(false);
+      if (!hasLoadedOnce) {
+        setHasLoadedOnce(true);
       }
+      return;
+    }
 
-      // Load from cache or fetch
+    // Only set loading state on initial load (first time), not on language switches
+    // Since all languages are preloaded, they should be in cache when switching
+    if (!hasLoadedOnce) {
+      setIsLoading(true);
+    }
+    
+    const loadTranslations = async () => {
       try {
         const loader = translationLoaders[locale] || translationLoaders.en;
-        const module = await loader();
-        const loadedTranslations = module.default || module;
+        const loadedTranslations = await loader();
         
         // Cache the translations
         translationsCache[locale] = loadedTranslations;
@@ -56,24 +164,26 @@ export function I18nProvider({ children, locale: initialLocale = "en" }) {
         }
       } finally {
         setIsLoading(false);
+        if (!hasLoadedOnce) {
+          setHasLoadedOnce(true);
+        }
       }
     };
 
     loadTranslations();
-  }, [locale]);
-
-  // Preload English as fallback (non-blocking)
-  useEffect(() => {
-    if (!translationsCache.en) {
-      translationLoaders.en().then((module) => {
-        translationsCache.en = module.default || module;
-      });
-    }
-  }, []);
+  }, [locale, hasLoadedOnce]);
 
   const changeLocale = (newLocale) => {
+    // If new locale translations are in cache, set them immediately (no blocking)
+    if (translationsCache[newLocale]) {
+      setTranslations(translationsCache[newLocale]);
+      setIsLoading(false);
+    } else {
+      // Only show loading if translations aren't cached (shouldn't happen after preload)
+      setIsLoading(true);
+    }
+    
     setLocale(newLocale);
-    setIsLoading(true);
     if (typeof window !== "undefined") {
       localStorage.setItem("locale", newLocale);
     }

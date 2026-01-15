@@ -4,24 +4,31 @@ import {
   HiDocumentSearch, 
   HiCreditCard, 
   HiCog,
-  HiExternalLink 
+  HiExternalLink,
+  HiClipboardList,
+  HiDocumentReport
 } from "react-icons/hi";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * QuickActions - Modern vertical quick admin action panel
  */
 export default function QuickActions() {
+  const { t } = useTranslation();
+  
   const actions = [
-    { label: "View All Users", icon: HiUsers, href: "/users", gradient: "from-blue-400 to-blue-600" },
-    { label: "View All Audits", icon: HiDocumentSearch, href: "/audits", gradient: "from-green-400 to-green-600" },
-    { label: "Adjust User Credits", icon: HiCreditCard, href: "/users/credits", gradient: "from-purple-400 to-purple-600" },
-    { label: "Open Stripe Dashboard", icon: HiExternalLink, href: "https://dashboard.stripe.com", external: true, gradient: "from-indigo-400 to-indigo-600" },
-    { label: "System Settings", icon: HiCog, href: "/settings", gradient: "from-gray-400 to-gray-600" },
+    { label: t("dashboard.quickActions.viewAllUsers"), icon: HiUsers, href: "/users", gradient: "from-blue-400 to-blue-600" },
+    { label: t("dashboard.quickActions.viewAllAudits"), icon: HiDocumentSearch, href: "/audits", gradient: "from-green-400 to-green-600" },
+    { label: t("dashboard.quickActions.adjustUserCredits"), icon: HiCreditCard, href: "/users/credits", gradient: "from-purple-400 to-purple-600" },
+    { label: t("dashboard.quickActions.viewPlans"), icon: HiClipboardList, href: "/plans", gradient: "from-orange-400 to-orange-600" },
+    { label: t("dashboard.quickActions.viewReports"), icon: HiDocumentReport, href: "/reports", gradient: "from-indigo-400 to-indigo-600" },
+    // { label: "Open Stripe Dashboard", icon: HiExternalLink, href: "https://dashboard.stripe.com", external: true, gradient: "from-indigo-400 to-indigo-600" },
+    // { label: "System Settings", icon: HiCog, href: "/settings", gradient: "from-gray-400 to-gray-600" },
   ];
 
   return (
     <div className="bg-white/60 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-gray-100">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Admin Actions</h3>
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("dashboard.quickActions.title")}</h3>
       
       <div className="space-y-3">
         {actions.map((action, index) => {

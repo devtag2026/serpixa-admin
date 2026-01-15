@@ -1,6 +1,7 @@
 "use client";
 import { HiSearch, HiX } from "react-icons/hi";
 import { useState } from "react";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * UserFilters - Search and filter bar for users
@@ -14,6 +15,7 @@ export default function UserFilters({
   onStatusFilterChange,
   onClearFilters 
 }) {
+  const { t } = useTranslation();
   const hasActiveFilters = searchQuery || planFilter !== "all" || statusFilter !== "all";
 
   return (
@@ -25,7 +27,7 @@ export default function UserFilters({
             <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
-              placeholder="Search by name or email..."
+              placeholder={t("users.filters.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white/80"
@@ -41,9 +43,9 @@ export default function UserFilters({
             onChange={(e) => onPlanFilterChange(e.target.value)}
             className="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white/80 text-sm font-medium text-gray-700"
           >
-            <option value="all">All Plans</option>
-            <option value="starter-plan">Starter Plan</option>
-            <option value="premium-plan">Premium Plan</option>
+            <option value="all">{t("users.filters.allPlans")}</option>
+            <option value="starter-plan">{t("users.filters.starterPlan")}</option>
+            <option value="premium-plan">{t("users.filters.premiumPlan")}</option>
           </select>
 
           {/* Status Filter */}
@@ -52,11 +54,11 @@ export default function UserFilters({
             onChange={(e) => onStatusFilterChange(e.target.value)}
             className="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white/80 text-sm font-medium text-gray-700"
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="suspended">Suspended</option>
-            <option value="verified">Verified</option>
-            <option value="unverified">Unverified</option>
+            <option value="all">{t("users.filters.allStatus")}</option>
+            <option value="active">{t("users.filters.active")}</option>
+            <option value="suspended">{t("users.filters.suspended")}</option>
+            <option value="verified">{t("users.filters.verified")}</option>
+            <option value="unverified">{t("users.filters.unverified")}</option>
           </select>
 
           {/* Clear Filters Button */}
@@ -66,7 +68,7 @@ export default function UserFilters({
               className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 text-sm font-medium text-gray-700"
             >
               <HiX className="w-4 h-4" />
-              Clear
+              {t("users.filters.clear")}
             </button>
           )}
         </div>

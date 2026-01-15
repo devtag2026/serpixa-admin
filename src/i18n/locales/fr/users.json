@@ -1,0 +1,179 @@
+{
+  "title": "Gestion des utilisateurs",
+  "subtitle": "Gérer les utilisateurs, les abonnements et les paramètres de compte",
+  "loading": {
+    "userStats": "Chargement des statistiques utilisateur...",
+    "users": "Chargement des utilisateurs...",
+    "userDetails": "Chargement des détails utilisateur...",
+    "plans": "Chargement des plans..."
+  },
+  "error": {
+    "loadingUsers": "Erreur lors du chargement des utilisateurs",
+    "failedToLoad": "Échec du chargement des utilisateurs. Veuillez réessayer.",
+    "userNotFound": "Utilisateur introuvable",
+    "noActiveSubscription": "L'utilisateur n'a pas d'abonnement actif",
+    "pleaseSelectPlan": "Veuillez sélectionner un plan"
+  },
+  "stats": {
+    "totalUsers": "Utilisateurs totaux",
+    "activeUsers": "Utilisateurs actifs",
+    "suspendedUsers": "Utilisateurs suspendus",
+    "vsLastMonth": "vs le mois dernier"
+  },
+  "filters": {
+    "searchPlaceholder": "Rechercher par nom ou email...",
+    "allPlans": "Tous les plans",
+    "starterPlan": "Plan Starter",
+    "premiumPlan": "Plan Premium",
+    "allStatus": "Tous les statuts",
+    "active": "Actif",
+    "suspended": "Suspendu",
+    "verified": "Vérifié",
+    "unverified": "Non vérifié",
+    "clear": "Effacer"
+  },
+  "table": {
+    "user": "Utilisateur",
+    "plan": "Plan",
+    "remainingCredits": "Crédits restants",
+    "status": "Statut",
+    "actions": "Actions",
+    "noUsersFound": "Aucun utilisateur trouvé"
+  },
+  "pagination": {
+    "showing": "Affichage de {start} à {end} sur {total} utilisateurs",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "status": {
+    "active": "Actif",
+    "suspended": "Suspendu",
+    "trial": "Essai"
+  },
+  "plans": {
+    "starterPlan": "Plan Starter",
+    "premiumPlan": "Plan Premium",
+    "basic": "Basique",
+    "pro": "Pro",
+    "enterprise": "Entreprise",
+    "noPlan": "Aucun plan"
+  },
+  "adjustCredits": {
+    "title": "Ajuster les crédits d'extension",
+    "seoCredits": "Crédits SEO",
+    "geoCredits": "Crédits GEO",
+    "gbpCredits": "Crédits GBP",
+    "aiCredits": "Crédits IA",
+    "current": "Actuel : {value}",
+    "reasonLabel": "Raison de l'ajustement",
+    "reasonOptional": "(Optionnel)",
+    "reasonPlaceholder": "Ajouter une raison pour cet ajustement de crédit...",
+    "cancel": "Annuler",
+    "saveChanges": "Enregistrer les modifications",
+    "saving": "Enregistrement..."
+  },
+  "changePlan": {
+    "title": "Changer de plan",
+    "currentPlan": "Plan actuel : {plan}",
+    "currentPlanLabel": "Plan actuel",
+    "noPlansAvailable": "Aucun plan disponible",
+    "month": "mois",
+    "cancel": "Annuler",
+    "changePlan": "Changer de plan",
+    "changing": "Changement..."
+  },
+  "suspendUser": {
+    "title": "Suspendre le compte utilisateur",
+    "confirmMessage": "Êtes-vous sûr de vouloir suspendre {name} ? Cela les empêchera de se connecter ou d'accéder à des ressources protégées.",
+    "reasonLabel": "Raison de la suspension",
+    "reasonRequired": "*",
+    "reasonPlaceholder": "Entrez la raison de la suspension (5-500 caractères)",
+    "reasonRequiredError": "La raison de la suspension est requise",
+    "reasonMinLengthError": "La raison doit contenir au moins 5 caractères",
+    "reasonMaxLengthError": "La raison ne doit pas dépasser 500 caractères",
+    "charactersCount": "{count}/500 caractères",
+    "cancel": "Annuler",
+    "suspendUser": "Suspendre l'utilisateur",
+    "suspending": "Suspension..."
+  },
+  "reactivateUser": {
+    "title": "Réactiver le compte utilisateur",
+    "confirmMessage": "Êtes-vous sûr de vouloir réactiver {name} ? Cela restaurera leur accès à la connexion et aux ressources protégées.",
+    "suspendedAt": "Suspendu le",
+    "suspensionReason": "Raison de la suspension",
+    "cancel": "Annuler",
+    "reactivateUser": "Réactiver l'utilisateur",
+    "reactivating": "Réactivation..."
+  },
+  "userDetail": {
+    "loading": "Chargement des détails utilisateur...",
+    "reactivate": "Réactiver",
+    "suspend": "Suspendre",
+    "changePlan": "Changer de plan",
+    "tabs": {
+      "overview": "Vue d'ensemble",
+      "usage": "Utilisation et performances",
+      "billing": "Facturation",
+      "activity": "Activité"
+    },
+    "overview": {
+      "accountInformation": "Informations du compte",
+      "accountCreated": "Compte créé",
+      "emailVerified": "Email vérifié",
+      "yes": "Oui",
+      "no": "Non",
+      "subscriptionStatus": "Statut de l'abonnement",
+      "noSubscription": "Aucun abonnement",
+      "suspendedAt": "Suspendu le",
+      "suspensionReason": "Raison de la suspension",
+      "subscriptionStarted": "Abonnement commencé",
+      "trialEnds": "Fin de l'essai",
+      "credits": {
+        "title": "Crédits",
+        "subscriptionPlanCredits": "Crédits du plan d'abonnement",
+        "addonCredits": "Crédits d'extension",
+        "adjustAddons": "Ajuster les extensions",
+        "used": "Utilisé :",
+        "planLimit": "Limite du plan :",
+        "remaining": "Restant :",
+        "available": "Disponible :",
+        "seo": "SEO",
+        "geo": "GEO",
+        "gbp": "GBP",
+        "ai": "IA",
+        "total": "Total",
+        "adjustCredits": "Ajuster les crédits"
+      }
+    },
+    "usage": {
+      "usageStatistics": "Statistiques d'utilisation",
+      "totalAudits": "Audits totaux",
+      "aiGenerations": "Générations IA",
+      "seoAudits": "Audits SEO",
+      "geoAudits": "Audits GEO",
+      "gbpAudits": "Audits GBP",
+      "searchesPerformed": "Recherches effectuées",
+      "usageInformation": "Informations d'utilisation",
+      "lastResetDate": "Date de dernière réinitialisation",
+      "usagePeriod": "Période d'utilisation",
+      "lifetime": "À vie",
+      "since": "Depuis le {date}"
+    },
+    "billing": {
+      "currentPlan": "Plan actuel",
+      "planFeatures": "Fonctionnalités du plan",
+      "billingInformation": "Informations de facturation",
+      "subscriptionStarted": "Abonnement commencé",
+      "subscriptionStatus": "Statut de l'abonnement",
+      "noSubscription": "Aucun abonnement",
+      "trialEnds": "Fin de l'essai",
+      "stripeInformation": "Informations Stripe",
+      "stripeCustomerId": "ID client Stripe",
+      "subscriptionId": "ID d'abonnement",
+      "openInStripeDashboard": "Ouvrir dans le tableau de bord Stripe"
+    },
+    "activity": {
+      "activityLogs": "Journaux d'activité"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Tableau de bord",
+  "subtitle": "Bienvenue dans le panneau d'administration",
+  "loading": {
+    "dashboardStats": "Chargement des statistiques du tableau de bord...",
+    "chartData": "Chargement des données du graphique...",
+    "activities": "Chargement des activités..."
+  },
+  "error": {
+    "failedToLoad": "Échec du chargement du tableau de bord",
+    "tryRefreshing": "Veuillez actualiser la page",
+    "retry": "Réessayer",
+    "failedToLoadChart": "Échec du chargement des données du graphique",
+    "tryAgainLater": "Veuillez réessayer plus tard"
+  },
+  "stats": {
+    "totalUsers": "Utilisateurs totaux",
+    "activeSubscriptions": "Abonnements actifs",
+    "creditsConsumed": "Crédits consommés (Aujourd'hui)",
+    "vsLastMonth": "vs le mois dernier",
+    "vsYesterday": "vs hier"
+  },
+  "creditConsumption": {
+    "title": "Tendance de consommation de crédits",
+    "last7Days": "7 derniers jours",
+    "last1Year": "Dernière année (Mensuel)",
+    "period7Days": "7 Jours",
+    "period1Year": "1 An",
+    "noData": "Aucune donnée disponible"
+  },
+  "quickActions": {
+    "title": "Actions rapides administrateur",
+    "viewAllUsers": "Voir tous les utilisateurs",
+    "viewAllAudits": "Voir tous les audits",
+    "adjustUserCredits": "Ajuster les crédits utilisateur",
+    "viewPlans": "Voir les plans",
+    "viewReports": "Voir les rapports"
+  },
+  "subscriptionHealth": {
+    "title": "Santé des abonnements",
+    "subtitle": "Vue d'ensemble de l'état des abonnements en temps réel",
+    "activePlans": "Plans actifs",
+    "activePlansDescription": "Abonnements actuellement actifs"
+  },
+  "recentActivity": {
+    "title": "Flux d'activité récente",
+    "subtitle": "Derniers {count} événements",
+    "noActivity": "Aucune activité récente",
+    "noActivityRecorded": "Aucune activité enregistrée pour le moment",
+    "loading": "Chargement des activités...",
+    "actions": {
+      "ranSeoAudit": "a effectué un audit SEO",
+      "ranGeoAudit": "a effectué un audit GEO",
+      "ranGbpAudit": "a effectué un audit GBP",
+      "subscribedToPlan": "s'est abonné à un plan",
+      "upgradedSubscription": "a amélioré son abonnement",
+      "cancelledSubscription": "a annulé son abonnement",
+      "generatedAiContent": "a généré du contenu IA",
+      "hadCreditsAdjusted": "a eu des crédits ajustés",
+      "purchasedCredits": "a acheté des crédits",
+      "accountSuspended": "compte suspendu",
+      "accountReactivated": "compte réactivé",
+      "loggedIn": "s'est connecté",
+      "loggedOut": "s'est déconnecté",
+      "changedPassword": "a changé son mot de passe",
+      "updatedProfile": "a mis à jour son profil",
+      "performedAction": "a effectué une action",
+      "byAdmin": "par l'administrateur : {admin}"
+    },
+    "time": {
+      "justNow": "à l'instant",
+      "minutesAgo": "il y a {minutes} minute{plural}",
+      "hoursAgo": "il y a {hours} heure{plural}",
+      "daysAgo": "il y a {days} jour{plural}"
+    }
+  }
+}

@@ -1,10 +1,13 @@
 "use client";
 import { HiDotsVertical, HiEye, HiCheckCircle, HiXCircle, HiClock } from "react-icons/hi";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * UsersTable - Main table component displaying users
  */
 export default function UsersTable({ users, onUserClick, onActionClick }) {
+  const { t } = useTranslation();
+  
   const getStatusBadge = (status) => {
     const configs = {
       active: {
@@ -12,21 +15,21 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
         text: "text-green-700",
         border: "border-green-200",
         icon: HiCheckCircle,
-        label: "Active"
+        label: t("users.status.active")
       },
       suspended: {
         bg: "bg-red-50",
         text: "text-red-700",
         border: "border-red-200",
         icon: HiXCircle,
-        label: "Suspended"
+        label: t("users.status.suspended")
       },
       trial: {
         bg: "bg-amber-50",
         text: "text-amber-700",
         border: "border-amber-200",
         icon: HiClock,
-        label: "Trial"
+        label: t("users.status.trial")
       }
     };
 
@@ -44,19 +47,19 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
   const getPlanBadge = (planName, planId) => {
     // Use planId for matching, but display planName
     const configs = {
-      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
-      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: t("users.plans.starterPlan") },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: t("users.plans.premiumPlan") },
       // Legacy support
-      basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
-      pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
-      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
+      basic: { bg: "bg-gray-100", text: "text-gray-700", label: t("users.plans.basic") },
+      pro: { bg: "bg-blue-100", text: "text-blue-700", label: t("users.plans.pro") },
+      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: t("users.plans.enterprise") }
     };
 
     // Try to match by planId first, then by planName, then default
     const config = configs[planId] || configs[planName?.toLowerCase()?.replace(/\s+/g, "-")] || {
       bg: "bg-gray-100",
       text: "text-gray-700",
-      label: planName || "No Plan"
+      label: planName || t("users.plans.noPlan")
     };
 
     return (
@@ -77,19 +80,19 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
           <thead className="bg-gray-50/50 border-b border-gray-200">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                User
+                {t("users.table.user")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Plan
+                {t("users.table.plan")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Remaining Credits
+                {t("users.table.remainingCredits")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Status
+                {t("users.table.status")}
               </th>
-              <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Actions
+              <th className="px-6 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                {t("users.table.actions")}
               </th>
             </tr>
           </thead>
@@ -97,8 +100,7 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
             {users.map((user) => (
               <tr
                 key={user.id}
-                className="hover:bg-gray-50/50 transition-colors cursor-pointer"
-                onClick={() => onUserClick(user)}
+                className="hover:bg-gray-50/50 transition-colors"
               >
                 {/* User */}
                 <td className="px-6 py-4 whitespace-nowrap">
@@ -151,7 +153,7 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
                 </td>
 
                 {/* Actions */}
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -159,7 +161,7 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
                     }}
                     className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100"
                   >
-                    <HiDotsVertical className="w-5 h-5" />
+                    <HiEye className="w-5 h-5" />
                   </button>
                 </td>
               </tr>
@@ -170,7 +172,7 @@ export default function UsersTable({ users, onUserClick, onActionClick }) {
 
       {users.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500 text-sm">No users found</p>
+          <p className="text-gray-500 text-sm">{t("users.table.noUsersFound")}</p>
         </div>
       )}
     </div>

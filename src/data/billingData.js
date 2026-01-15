@@ -246,11 +246,17 @@ export const getSubscriptionStats = (subscriptions) => {
 };
 
 // Helper function to format currency
+// Converts from cents to dollars before formatting
 export const formatCurrency = (amount, currency = "USD") => {
+  if (!amount && amount !== 0) return "$0.00";
+  // Convert from cents to dollars
+  const dollars = amount / 100;
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: currency
-  }).format(amount);
+    currency: currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(dollars);
 };
 
 // Helper function to format date

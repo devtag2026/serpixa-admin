@@ -1,0 +1,80 @@
+{
+  "title": "Gestion des plans",
+  "subtitle": "Créer, modifier et gérer les plans d'abonnement et les extensions",
+  "loading": {
+    "plans": "Chargement des plans..."
+  },
+  "error": {
+    "failedToLoad": "Échec du chargement des plans",
+    "tryAgain": "Veuillez réessayer."
+  },
+  "createPlan": "Créer un plan",
+  "table": {
+    "plan": "Plan",
+    "type": "Type",
+    "billing": "Facturation",
+    "price": "Prix",
+    "limits": "Limites",
+    "status": "Statut",
+    "actions": "Actions",
+    "noPlansFound": "Aucun plan trouvé. Créez votre premier plan pour commencer.",
+    "popular": "Populaire",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "active": "Actif",
+    "inactive": "Inactif"
+  },
+  "planType": {
+    "subscription": "Abonnement",
+    "addon": "Extension"
+  },
+  "billingPeriod": {
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "oneTime": "Unique"
+  },
+  "form": {
+    "createPlan": "Créer un plan",
+    "editPlan": "Modifier le plan",
+    "subtitle": "Configurez le prix, les limites et les fonctionnalités du plan.",
+    "name": "Nom",
+    "namePlaceholder": "Plan Premium",
+    "planType": "Type de plan",
+    "description": "Description",
+    "descriptionPlaceholder": "Courte description du plan",
+    "price": "Prix (USD)",
+    "currency": "Devise",
+    "billingPeriod": "Période de facturation",
+    "stripeProductId": "ID produit Stripe",
+    "stripeProductIdPlaceholder": "prod_123",
+    "stripePriceId": "ID prix Stripe *",
+    "stripePriceIdPlaceholder": "price_123",
+    "features": "Fonctionnalités (une par ligne)",
+    "featuresPlaceholder": "Fonctionnalité A\nFonctionnalité B\nFonctionnalité C",
+    "subscriptionLimits": "Limites d'abonnement (par mois)",
+    "seoAudits": "Audits SEO",
+    "geoAudits": "Audits GEO",
+    "gbpAudits": "Audits GBP",
+    "aiGenerations": "Générations IA",
+    "searchesPerMonth": "Recherches / mois",
+    "apiCallsPerMonth": "Appels API / mois",
+    "addonCredits": "Crédits d'extension (unique)",
+    "seoCredits": "Crédits SEO",
+    "geoCredits": "Crédits GEO",
+    "gbpCredits": "Crédits GBP",
+    "aiCredits": "Crédits IA",
+    "creditsNote": "Les crédits sont généralement utilisés pour les plans d'extension. Ils n'expirent pas.",
+    "active": "Actif",
+    "popular": "Populaire",
+    "cancel": "Annuler",
+    "saveChanges": "Enregistrer les modifications",
+    "saving": "Enregistrement..."
+  },
+  "delete": {
+    "title": "Supprimer le plan définitivement ?",
+    "message": "Cela supprimera définitivement {name}. Cette action ne peut pas être annulée. Les utilisateurs de ce plan ne seront pas automatiquement modifiés.",
+    "cancel": "Annuler",
+    "deletePermanently": "Supprimer définitivement",
+    "deleting": "Suppression..."
+  }
+}

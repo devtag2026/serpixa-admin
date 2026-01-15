@@ -15,14 +15,17 @@ import {
   transformSubscriptionsByPlan
 } from "@/hooks/admin/useDashboardStats";
 import { 
-  auditCompletionData, 
-  aiContentMetrics 
+  auditCompletionData
 } from "@/data/reportsData";
+import { useAIContentStats } from "@/hooks/admin/useDashboardStats";
+import { useTranslation } from "@/i18n/context";
 
 export default function ReportsPage() {
+  const { t } = useTranslation();
   const [chartPeriod, setChartPeriod] = useState("7");
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const { data: analyticsData, isLoading: isLoadingAnalytics } = useGlobalAnalytics();
+  const { data: aiStats, isLoading: isLoadingAIStats } = useAIContentStats();
   const stats = transformGlobalAnalytics(analyticsData);
   
   // Transform API data for tables
@@ -31,16 +34,16 @@ export default function ReportsPage() {
 
   return (
     <AdminLayout
-      title="Reports & Analytics"
-      subtitle="Real-time analytics of platform usage and performance metrics"
+      title={t("reports.title")}
+      subtitle={t("reports.subtitle")}
     >
       <div className="space-y-6">
         {/* Header with Export Button */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Global Statistics & Reports</h2>
+            <h2 className="text-2xl font-bold text-gray-900">{t("reports.header.title")}</h2>
             <p className="text-sm text-gray-600 mt-1">
-              Comprehensive analytics dashboard for platform performance
+              {t("reports.header.subtitle")}
             </p>
           </div>
           <ExportButton onExport={() => setIsExportModalOpen(true)} />
@@ -63,7 +66,7 @@ export default function ReportsPage() {
         <PlanUsageTable plans={planUsage} />
 
         {/* AI Content Metrics */}
-        <AIContentMetrics metrics={aiContentMetrics} />
+        {/* <AIContentMetrics metrics={aiStats} isLoading={isLoadingAIStats} /> */}
       </div>
       
       {/* Export Report Modal */}

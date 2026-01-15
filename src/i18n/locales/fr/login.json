@@ -1,0 +1,7 @@
+{
+  "title": "Connexion administrateur",
+  "email": "Email",
+  "password": "Mot de passe",
+  "loginButton": "Se connecter",
+  "forgotPassword": "Mot de passe oublié ?"
+}

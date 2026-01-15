@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { HiX, HiExclamationCircle } from "react-icons/hi";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * CancelSubscriptionModal - Modal for canceling a subscription
@@ -13,6 +14,7 @@ export default function CancelSubscriptionModal({
   onConfirm, 
   isPending = false 
 }) {
+  const { t } = useTranslation();
   const [cancelType, setCancelType] = useState("period_end"); // "period_end" or "immediate"
 
   if (!isOpen || !subscription) return null;
@@ -46,7 +48,7 @@ export default function CancelSubscriptionModal({
                 <HiExclamationCircle className="h-6 w-6 text-red-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Cancel Subscription</h2>
+                <h2 className="text-xl font-bold text-gray-900">{t("billing.cancelSubscription.title")}</h2>
                 <p className="text-sm text-gray-600 mt-1">{subscription?.userName || subscription?.userEmail}</p>
               </div>
             </div>
@@ -62,8 +64,7 @@ export default function CancelSubscriptionModal({
           <div className="p-6">
             <div className="mb-6">
               <p className="text-sm text-gray-600 mb-4">
-                Are you sure you want to cancel <strong>{subscription?.userName || subscription?.userEmail}</strong>'s subscription?
-                Choose how you want to proceed:
+                {t("billing.cancelSubscription.confirmMessage", { name: subscription?.userName || subscription?.userEmail })}
               </p>
 
               {/* Cancel Options */}
@@ -86,11 +87,13 @@ export default function CancelSubscriptionModal({
                     disabled={isPending}
                   />
                   <div className="flex-1">
-                    <div className="font-semibold text-gray-900 mb-1">Cancel at Period End</div>
+                    <div className="font-semibold text-gray-900 mb-1">{t("billing.cancelSubscription.cancelAtPeriodEnd")}</div>
                     <div className="text-sm text-gray-600">
-                      User will keep access until the current billing period ends ({subscription?.currentPeriodEnd 
-                        ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
-                        : "period end"}). This is recommended for most cases.
+                      {t("billing.cancelSubscription.cancelAtPeriodEndDescription", { 
+                        date: subscription?.currentPeriodEnd 
+                          ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
+                          : "period end"
+                      })}
                     </div>
                   </div>
                 </label>
@@ -113,9 +116,9 @@ export default function CancelSubscriptionModal({
                     disabled={isPending}
                   />
                   <div className="flex-1">
-                    <div className="font-semibold text-gray-900 mb-1">Cancel Immediately</div>
+                    <div className="font-semibold text-gray-900 mb-1">{t("billing.cancelSubscription.cancelImmediately")}</div>
                     <div className="text-sm text-gray-600">
-                      User will lose access right away. This action cannot be undone. Use with caution.
+                      {t("billing.cancelSubscription.cancelImmediatelyDescription")}
                     </div>
                   </div>
                 </label>
@@ -127,10 +130,9 @@ export default function CancelSubscriptionModal({
               <div className="flex items-start gap-2">
                 <HiExclamationCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div className="text-sm text-amber-800">
-                  <strong>Note:</strong> This action will create an activity log entry. 
-                  {cancelType === "period_end" 
-                    ? " The subscription will remain active until the period ends."
-                    : " Access will be revoked immediately."}
+                  <strong>{t("billing.cancelSubscription.note")}</strong> {cancelType === "period_end" 
+                    ? t("billing.cancelSubscription.notePeriodEnd")
+                    : t("billing.cancelSubscription.noteImmediate")}
                 </div>
               </div>
             </div>
@@ -144,7 +146,7 @@ export default function CancelSubscriptionModal({
               disabled={isPending}
               className="px-6 py-2.5 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-200 hover:bg-gray-50 hover:border-gray-300 rounded-lg transition-all disabled:opacity-50"
             >
-              Cancel
+              {t("billing.cancelSubscription.cancel")}
             </button>
             <button
               type="button"
@@ -159,10 +161,10 @@ export default function CancelSubscriptionModal({
               {isPending ? (
                 <>
                   <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Cancelling...
+                  {t("billing.cancelSubscription.cancelling")}
                 </>
               ) : (
-                cancelType === "immediate" ? "Cancel Immediately" : "Cancel at Period End"
+                cancelType === "immediate" ? t("billing.cancelSubscription.cancelImmediatelyButton") : t("billing.cancelSubscription.cancelAtPeriodEndButton")
               )}
             </button>
           </div>

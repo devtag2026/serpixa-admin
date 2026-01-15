@@ -1,0 +1,49 @@
+{
+  "title": "Rapports et analyses",
+  "subtitle": "Analyses en temps réel de l'utilisation de la plateforme et des métriques de performance",
+  "header": {
+    "title": "Statistiques et rapports globaux",
+    "subtitle": "Tableau de bord d'analyse complet pour les performances de la plateforme"
+  },
+  "stats": {
+    "totalAudits": "Audits totaux",
+    "totalUsers": "Utilisateurs totaux",
+    "totalRevenue": "Revenus totaux",
+    "vsLastMonth": "vs le mois dernier"
+  },
+  "activeUsers": {
+    "title": "Top utilisateurs par audit SEO",
+    "subtitle": "Utilisateurs classés par nombre d'audits SEO",
+    "rank": "Rang",
+    "user": "Utilisateur",
+    "seoAudits": "Audits SEO",
+    "noActiveUsersFound": "Aucun utilisateur actif trouvé"
+  },
+  "planUsage": {
+    "title": "Statistiques d'utilisation des plans",
+    "subtitle": "Nombre d'abonnements par plan",
+    "plan": "Plan",
+    "subscriptions": "Abonnements",
+    "noPlanDataAvailable": "Aucune donnée de plan disponible"
+  },
+  "export": {
+    "exportData": "Exporter les données",
+    "exporting": "Exportation...",
+    "exportFailed": "L'exportation a échoué. Veuillez réessayer.",
+    "modal": {
+      "title": "Exporter le rapport",
+      "reportType": "Type de rapport",
+      "required": "*",
+      "users": "Utilisateurs",
+      "subscriptions": "Abonnements",
+      "audits": "Audits",
+      "format": "Format",
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "optional": "(Optionnel)",
+      "cancel": "Annuler",
+      "export": "Exporter",
+      "exporting": "Exportation..."
+    }
+  }
+}

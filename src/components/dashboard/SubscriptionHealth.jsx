@@ -6,6 +6,7 @@ import {
   // HiTrendingUp,
   // HiTrendingDown
 } from "react-icons/hi";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * SubscriptionHealth - Compact status panel showing subscription health metrics
@@ -15,15 +16,17 @@ import {
  * - Past-Due / Failed Subscriptions count (commented out - needs backend support)
  */
 export default function SubscriptionHealth({ activePlansCount }) {
+  const { t } = useTranslation();
+  
   const healthItems = [
     {
-      label: "Active Plans",
+      label: t("dashboard.subscriptionHealth.activePlans"),
       count: activePlansCount?.toLocaleString() || "0",
       icon: HiCheckCircle,
       iconColor: "text-green-600",
       bgColor: "bg-green-50",
       borderColor: "border-green-200",
-      description: "Currently active subscriptions"
+      description: t("dashboard.subscriptionHealth.activePlansDescription")
     },
     // {
     //   label: "Trials Ending Soon",
@@ -53,12 +56,12 @@ export default function SubscriptionHealth({ activePlansCount }) {
     <div className="bg-white/60 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-gray-100">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">Subscription Health</h3>
-          <p className="text-sm text-gray-600">Real-time subscription status overview</p>
+          <h3 className="text-lg font-semibold text-gray-900">{t("dashboard.subscriptionHealth.title")}</h3>
+          <p className="text-sm text-gray-600">{t("dashboard.subscriptionHealth.subtitle")}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {healthItems.map((item, index) => {
           const Icon = item.icon;
           

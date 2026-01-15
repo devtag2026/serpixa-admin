@@ -5,11 +5,13 @@ import { formatRelativeTime } from "@/data/usersData";
 import { LineChart, Line, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 import ActivityLogs from "./ActivityLogs";
 import { useUserActivityLogs } from "@/hooks/user/useUsers";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * UserDetailModal - Modal for user management with tabs
  */
 export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits, onChangePlan, onSuspend, onReactivate, isNestedModalOpen = false, isLoading = false }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("overview");
   const [activityPage, setActivityPage] = useState(1);
   
@@ -69,7 +71,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
             <div className="p-12 flex items-center justify-center">
               <div className="text-center">
                 <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
-                <p className="text-gray-600">Loading user details...</p>
+                <p className="text-gray-600">{t("users.userDetail.loading")}</p>
               </div>
             </div>
           </div>
@@ -87,21 +89,21 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
         text: "text-green-700",
         border: "border-green-200",
         icon: HiCheckCircle,
-        label: "Active"
+        label: t("users.status.active")
       },
       suspended: {
         bg: "bg-red-50",
         text: "text-red-700",
         border: "border-red-200",
         icon: HiXCircle,
-        label: "Suspended"
+        label: t("users.status.suspended")
       },
       trial: {
         bg: "bg-amber-50",
         text: "text-amber-700",
         border: "border-amber-200",
         icon: HiClock,
-        label: "Trial"
+        label: t("users.status.trial")
       }
     };
 
@@ -119,19 +121,19 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
   const getPlanBadge = (planName, planId) => {
     // Use planId for matching, but display planName
     const configs = {
-      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
-      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: t("users.plans.starterPlan") },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: t("users.plans.premiumPlan") },
       // Legacy support
-      basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
-      pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
-      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
+      basic: { bg: "bg-gray-100", text: "text-gray-700", label: t("users.plans.basic") },
+      pro: { bg: "bg-blue-100", text: "text-blue-700", label: t("users.plans.pro") },
+      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: t("users.plans.enterprise") }
     };
 
     // Try to match by planId first, then by planName, then default
     const config = configs[planId] || configs[planName?.toLowerCase()?.replace(/\s+/g, "-")] || {
       bg: "bg-gray-100",
       text: "text-gray-700",
-      label: planName || "No Plan"
+      label: planName || t("users.plans.noPlan")
     };
 
     return (
@@ -141,16 +143,16 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
     );
   };
 
-  // Dummy usage data for chart
-  const usageChartData = [
-    { day: 'Mon', audits: 12, ai: 5 },
-    { day: 'Tue', audits: 18, ai: 8 },
-    { day: 'Wed', audits: 15, ai: 6 },
-    { day: 'Thu', audits: 22, ai: 10 },
-    { day: 'Fri', audits: 20, ai: 9 },
-    { day: 'Sat', audits: 10, ai: 4 },
-    { day: 'Sun', audits: 8, ai: 3 },
-  ];
+  // Dummy usage data for chart - Commented out (chart is now commented out)
+  // const usageChartData = [
+  //   { day: 'Mon', audits: 12, ai: 5 },
+  //   { day: 'Tue', audits: 18, ai: 8 },
+  //   { day: 'Wed', audits: 15, ai: 6 },
+  //   { day: 'Thu', audits: 22, ai: 10 },
+  //   { day: 'Fri', audits: 20, ai: 9 },
+  //   { day: 'Sat', audits: 10, ai: 4 },
+  //   { day: 'Sun', audits: 8, ai: 3 },
+  // ];
 
   return (
     <>
@@ -222,21 +224,21 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                     onClick={() => onReactivate(user)}
                     className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
                   >
-                    Reactivate
+                    {t("users.userDetail.reactivate")}
                   </button>
                 ) : (
                   <button
                     onClick={() => onSuspend(user)}
                     className="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
                   >
-                    Suspend
+                    {t("users.userDetail.suspend")}
                   </button>
                 )}
                 <button
                   onClick={() => onChangePlan(user)}
                   className="px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
                 >
-                  Change Plan
+                  {t("users.userDetail.changePlan")}
                 </button>
               </div>
             </div>
@@ -253,7 +255,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
               }`}
             >
               <HiCreditCard className="w-4 h-4 inline mr-2" />
-              Overview
+              {t("users.userDetail.tabs.overview")}
             </button>
             <button
               onClick={() => setActiveTab("usage")}
@@ -264,7 +266,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
               }`}
             >
               <HiChartBar className="w-4 h-4 inline mr-2" />
-              Usage & Performance
+              {t("users.userDetail.tabs.usage")}
             </button>
             <button
               onClick={() => setActiveTab("billing")}
@@ -275,7 +277,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
               }`}
             >
               <HiExternalLink className="w-4 h-4 inline mr-2" />
-              Billing
+              {t("users.userDetail.tabs.billing")}
             </button>
             <button
               onClick={() => setActiveTab("activity")}
@@ -286,7 +288,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
               }`}
             >
               <HiClipboardList className="w-4 h-4 inline mr-2" />
-              Activity
+              {t("users.userDetail.tabs.activity")}
             </button>
           </div>
 
@@ -295,39 +297,39 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
             {activeTab === "overview" && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Account Information</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("users.userDetail.overview.accountInformation")}</h3>
                   <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                     <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Account Created</span>
+                      <span className="text-sm text-gray-600">{t("users.userDetail.overview.accountCreated")}</span>
                       <span className="text-sm font-medium text-gray-900">
                         {new Date(user.accountCreated).toLocaleDateString()}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Email Verified</span>
+                      <span className="text-sm text-gray-600">{t("users.userDetail.overview.emailVerified")}</span>
                       <span className="text-sm font-medium text-gray-900">
                         {user.isEmailVerified ? (
                           <span className="inline-flex items-center gap-1 text-green-700">
                             <HiCheckCircle className="w-4 h-4" />
-                            Yes
+                            {t("users.userDetail.overview.yes")}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-red-700">
                             <HiXCircle className="w-4 h-4" />
-                            No
+                            {t("users.userDetail.overview.no")}
                           </span>
                         )}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Subscription Status</span>
+                      <span className="text-sm text-gray-600">{t("users.userDetail.overview.subscriptionStatus")}</span>
                       <span className="text-sm font-medium text-gray-900 capitalize">
-                        {user.subscriptionStatus || "No Subscription"}
+                        {user.subscriptionStatus || t("users.userDetail.overview.noSubscription")}
                       </span>
                     </div>
                     {user.isSuspended && user.suspendedAt && (
                       <div className="flex justify-between items-start">
-                        <span className="text-sm text-gray-600">Suspended At</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.overview.suspendedAt")}</span>
                         <span className="text-sm font-medium text-gray-900">
                           {new Date(user.suspendedAt).toLocaleDateString()} {new Date(user.suspendedAt).toLocaleTimeString()}
                         </span>
@@ -335,7 +337,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                     )}
                     {user.isSuspended && user.suspensionReason && (
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm text-gray-600">Suspension Reason</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.overview.suspensionReason")}</span>
                         <span className="text-sm font-medium text-gray-900 bg-red-50 border border-red-200 rounded-md p-2">
                           {user.suspensionReason}
                         </span>
@@ -343,7 +345,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                     )}
                     {user.subscriptionStarted && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Subscription Started</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.overview.subscriptionStarted")}</span>
                         <span className="text-sm font-medium text-gray-900">
                           {new Date(user.subscriptionStarted).toLocaleDateString()}
                         </span>
@@ -351,7 +353,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                     )}
                     {user.trialEndsAt && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Trial Ends</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.overview.trialEnds")}</span>
                         <span className="text-sm font-medium text-gray-900">
                           {new Date(user.trialEndsAt).toLocaleDateString()}
                         </span>
@@ -362,12 +364,12 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
 
                 <div>
                   <div className="mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900">Credits</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">{t("users.userDetail.overview.credits.title")}</h3>
                   </div>
                   
                   {/* Subscription Plan Credits */}
                   <div className="mb-6">
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Subscription Plan Credits</h4>
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">{t("users.userDetail.overview.credits.subscriptionPlanCredits")}</h4>
                     <div className="grid grid-cols-2 gap-4">
                       {Object.entries(user.credits).map(([key, credit]) => {
                         // Color mapping matching frontend
@@ -398,17 +400,17 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                             {/* Used / Plan Limit / Remaining */}
                             <div className="space-y-1.5 mb-3">
                               <div className="flex justify-between text-xs">
-                                <span className="text-gray-600">Used:</span>
+                                <span className="text-gray-600">{t("users.userDetail.overview.credits.used")}</span>
                                 <span className="font-semibold text-gray-900">{usedCredits.toLocaleString()}</span>
                               </div>
                               {planLimit > 0 && (
                                 <div className="flex justify-between text-xs">
-                                  <span className="text-gray-600">Plan Limit:</span>
+                                  <span className="text-gray-600">{t("users.userDetail.overview.credits.planLimit")}</span>
                                   <span className="font-semibold text-gray-900">{planLimit.toLocaleString()}</span>
                                 </div>
                               )}
                               <div className="flex justify-between text-xs">
-                                <span className="text-gray-600">Remaining:</span>
+                                <span className="text-gray-600">{t("users.userDetail.overview.credits.remaining")}</span>
                                 <span className="font-semibold text-gray-900">{remainingCredits.toLocaleString()}</span>
                               </div>
                             </div>
@@ -434,12 +436,12 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                   {/* Addon Credits */}
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <h4 className="text-sm font-semibold text-gray-700">Addon Credits</h4>
+                      <h4 className="text-sm font-semibold text-gray-700">{t("users.userDetail.overview.credits.addonCredits")}</h4>
                       <button
                         onClick={() => onAdjustCredits(user)}
                         className="px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
                       >
-                        Adjust Addons
+                        {t("users.userDetail.overview.credits.adjustAddons")}
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -463,7 +465,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                             {/* Addon Credits Value */}
                             <div className="mb-3">
                               <div className="flex justify-between items-center">
-                                <span className="text-xs text-gray-600">Available:</span>
+                                <span className="text-xs text-gray-600">{t("users.userDetail.overview.credits.available")}</span>
                                 <span className="text-lg font-bold text-gray-900">{addonCredits.toLocaleString()}</span>
                               </div>
                             </div>
@@ -497,34 +499,34 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
             {activeTab === "usage" && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Usage Statistics</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("users.userDetail.usage.usageStatistics")}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-gray-50 rounded-lg p-4">
-                      <div className="text-sm text-gray-600 mb-1">Total Audits</div>
+                      <div className="text-sm text-gray-600 mb-1">{t("users.userDetail.usage.totalAudits")}</div>
                       <div className="text-2xl font-bold text-gray-900">{user.usage.totalAudits.toLocaleString()}</div>
                       <div className="text-xs text-gray-500 mt-1">
-                        SEO: {user.usage.seoAudits} • GEO: {user.usage.geoAudits} • GBP: {user.usage.gbpAudits}
+                        {t("users.userDetail.overview.credits.seo")}: {user.usage.seoAudits} • {t("users.userDetail.overview.credits.geo")}: {user.usage.geoAudits} • {t("users.userDetail.overview.credits.gbp")}: {user.usage.gbpAudits}
                       </div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-4">
-                      <div className="text-sm text-gray-600 mb-1">AI Generations</div>
+                      <div className="text-sm text-gray-600 mb-1">{t("users.userDetail.usage.aiGenerations")}</div>
                       <div className="text-2xl font-bold text-gray-900">{user.usage.aiGenerations.toLocaleString()}</div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-4">
-                      <div className="text-sm text-gray-600 mb-1">SEO Audits</div>
+                      <div className="text-sm text-gray-600 mb-1">{t("users.userDetail.usage.seoAudits")}</div>
                       <div className="text-2xl font-bold text-gray-900">{user.usage.seoAudits.toLocaleString()}</div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-4">
-                      <div className="text-sm text-gray-600 mb-1">GEO Audits</div>
+                      <div className="text-sm text-gray-600 mb-1">{t("users.userDetail.usage.geoAudits")}</div>
                       <div className="text-2xl font-bold text-gray-900">{user.usage.geoAudits.toLocaleString()}</div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-4">
-                      <div className="text-sm text-gray-600 mb-1">GBP Audits</div>
+                      <div className="text-sm text-gray-600 mb-1">{t("users.userDetail.usage.gbpAudits")}</div>
                       <div className="text-2xl font-bold text-gray-900">{user.usage.gbpAudits.toLocaleString()}</div>
                     </div>
                     {(user.usage.searchesPerformed > 0 || user.usage.apiCallsMade > 0) && (
                       <div className="bg-gray-50 rounded-lg p-4">
-                        <div className="text-sm text-gray-600 mb-1">Searches Performed</div>
+                        <div className="text-sm text-gray-600 mb-1">{t("users.userDetail.usage.searchesPerformed")}</div>
                         <div className="text-2xl font-bold text-gray-900">{user.usage.searchesPerformed.toLocaleString()}</div>
                       </div>
                     )}
@@ -532,29 +534,32 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Usage Information</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("users.userDetail.usage.usageInformation")}</h3>
                   <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                     {user.usage.lastReset && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Last Reset Date</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.usage.lastResetDate")}</span>
                         <span className="text-sm font-medium text-gray-900">
                           {new Date(user.usage.lastReset).toLocaleDateString()} at {new Date(user.usage.lastReset).toLocaleTimeString()}
                         </span>
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Usage Period</span>
+                      <span className="text-sm text-gray-600">{t("users.userDetail.usage.usagePeriod")}</span>
                       <span className="text-sm font-medium text-gray-900">
-                        {user.usage.lastReset 
-                          ? `Since ${new Date(user.usage.lastReset).toLocaleDateString()}`
-                          : "Lifetime"
+                        {!user.subscriptionId || user.plan === t("users.plans.noPlan")
+                          ? t("users.userDetail.overview.noSubscription")
+                          : user.usage.lastReset 
+                            ? t("users.userDetail.usage.since", { date: new Date(user.usage.lastReset).toLocaleDateString() })
+                            : t("users.userDetail.usage.lifetime")
                         }
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div>
+                {/* Usage Trend Chart - Commented out (sample data, not from backend) */}
+                {/* <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Usage Trend (Last 7 Days)</h3>
                   <div className="bg-gray-50 rounded-lg p-4">
                     <div className="w-full overflow-x-auto">
@@ -569,7 +574,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                     </div>
                     <p className="text-xs text-gray-500 mt-2 text-center">Note: Chart shows sample data. Historical usage data not yet available.</p>
                   </div>
-                </div>
+                </div> */}
 
                 {/* Performance section - commented out (data not available from backend) */}
                 {/* <div>
@@ -599,7 +604,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
               <div className="space-y-6">
                 {/* Current Plan Section */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Plan</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("users.userDetail.billing.currentPlan")}</h3>
                   <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg p-6 border border-primary/20">
                     <div className="flex items-start justify-between mb-4">
                       <div>
@@ -622,7 +627,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                     
                     {user.planDetails.features && user.planDetails.features.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-primary/20">
-                        <h5 className="text-sm font-semibold text-gray-700 mb-3">Plan Features</h5>
+                        <h5 className="text-sm font-semibold text-gray-700 mb-3">{t("users.userDetail.billing.planFeatures")}</h5>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           {user.planDetails.features.map((feature, index) => (
                             <div key={index} className="flex items-center gap-2">
@@ -638,25 +643,25 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
 
                 {/* Billing Information */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Billing Information</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("users.userDetail.billing.billingInformation")}</h3>
                   <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                     {user.subscriptionStarted && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Subscription Started</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.billing.subscriptionStarted")}</span>
                         <span className="text-sm font-medium text-gray-900">
                           {new Date(user.subscriptionStarted).toLocaleDateString()}
                         </span>
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Subscription Status</span>
+                      <span className="text-sm text-gray-600">{t("users.userDetail.billing.subscriptionStatus")}</span>
                       <span className="text-sm font-medium text-gray-900 capitalize">
-                        {user.subscriptionStatus || "No Subscription"}
+                        {user.subscriptionStatus || t("users.userDetail.billing.noSubscription")}
                       </span>
                     </div>
                     {user.trialEndsAt && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Trial Ends</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.billing.trialEnds")}</span>
                         <span className="text-sm font-medium text-gray-900">
                           {new Date(user.trialEndsAt).toLocaleDateString()}
                         </span>
@@ -667,17 +672,17 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
 
                 {/* Stripe Information */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Stripe Information</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("users.userDetail.billing.stripeInformation")}</h3>
                   <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Stripe Customer ID</span>
+                      <span className="text-sm text-gray-600">{t("users.userDetail.billing.stripeCustomerId")}</span>
                       <span className="text-sm font-mono text-gray-900 break-all text-right ml-4">
                         {user.stripeCustomerId || "N/A"}
                       </span>
                     </div>
                     {user.stripeSubscriptionId && (
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Subscription ID</span>
+                        <span className="text-sm text-gray-600">{t("users.userDetail.billing.subscriptionId")}</span>
                         <span className="text-sm font-mono text-gray-900 break-all text-right ml-4">
                           {user.stripeSubscriptionId}
                         </span>
@@ -695,7 +700,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
                     >
-                      Open in Stripe Dashboard
+                      {t("users.userDetail.billing.openInStripeDashboard")}
                       <HiExternalLink className="w-4 h-4" />
                     </a>
                   </div>
@@ -706,7 +711,7 @@ export default function UserDetailModal({ user, isOpen, onClose, onAdjustCredits
             {activeTab === "activity" && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Activity Logs</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("users.userDetail.activity.activityLogs")}</h3>
                   <ActivityLogs
                     logs={activityData?.data || []}
                     pagination={activityData?.pagination}

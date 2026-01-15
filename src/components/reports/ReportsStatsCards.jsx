@@ -1,10 +1,12 @@
 "use client";
 import StatCard from "@/components/dashboard/StatCard";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * ReportsStatsCards - Display platform statistics in card format
  */
 export default function ReportsStatsCards({ stats, isLoading = false }) {
+  const { t } = useTranslation();
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -21,26 +23,26 @@ export default function ReportsStatsCards({ stats, isLoading = false }) {
 
   const statsData = [
     {
-      title: "Total Audits",
+      title: t("reports.stats.totalAudits"),
       value: stats?.totalAudits?.toLocaleString() || "0",
       change: null, // No real data available from backend
-      changeLabel: "vs last month",
+      changeLabel: t("reports.stats.vsLastMonth"),
       chartData: [720, 750, 780, 800, 820, 850, 880, 900, 1175],
       chartColor: "#3b82f6",
     },
     {
-      title: "Total Users",
+      title: t("reports.stats.totalUsers"),
       value: stats?.totalUsers?.toLocaleString() || "0",
       change: null, // No real data available from backend
-      changeLabel: "vs last month",
+      changeLabel: t("reports.stats.vsLastMonth"),
       chartData: [4, 5, 5, 6, 6, 6, 6, 6, 6],
       chartColor: "#10b981",
     },
     {
-      title: "Total Revenue",
+      title: t("reports.stats.totalRevenue"),
       value: stats?.totalRevenue ? `$${stats.totalRevenue.toLocaleString()}` : "$0",
       change: stats?.revenueGrowth ?? null, // Real data from backend (use null if undefined)
-      changeLabel: "vs last month",
+      changeLabel: t("reports.stats.vsLastMonth"),
       chartData: [250, 280, 290, 295, 297, 300, 305, 310, 6335],
       chartColor: "#8b5cf6",
     },

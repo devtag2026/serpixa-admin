@@ -5,25 +5,28 @@ import PlatformUsageOverview from "@/components/dashboard/PlatformUsageOverview"
 import SubscriptionHealth from "@/components/dashboard/SubscriptionHealth";
 import SystemAlerts from "@/components/dashboard/SystemAlerts";
 import RecentActivityFeed from "@/components/dashboard/RecentActivityFeed";
-import { useDashboardStats, transformDashboardStats } from "@/hooks/admin/useDashboardStats";
+import { useDashboardStats, useRecentActivity, transformDashboardStats } from "@/hooks/admin/useDashboardStats";
+import { useTranslation } from "@/i18n/context";
 
 export default function Home() {
+  const { t } = useTranslation();
   const { data: statsData, isLoading, isError, error } = useDashboardStats();
+  const { data: recentActivityData, isLoading: isLoadingActivity } = useRecentActivity(15);
   
   // Transform API data to stat card format
-  const stats = transformDashboardStats(statsData);
+  const stats = transformDashboardStats(statsData, t);
 
   // Show loading state
   if (isLoading) {
     return (
       <AdminLayout 
-        title="Dashboard"
-        subtitle="Welcome to admin panel"
+        title={t("dashboard.title")}
+        subtitle={t("dashboard.subtitle")}
       >
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary/30 border-t-primary"></div>
-            <p className="mt-4 text-gray-600 font-medium">Loading dashboard stats...</p>
+            <p className="mt-4 text-gray-600 font-medium">{t("dashboard.loading.dashboardStats")}</p>
           </div>
         </div>
       </AdminLayout>
@@ -34,8 +37,8 @@ export default function Home() {
   if (isError) {
     return (
       <AdminLayout 
-        title="Dashboard"
-        subtitle="Welcome to admin panel"
+        title={t("dashboard.title")}
+        subtitle={t("dashboard.subtitle")}
       >
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center max-w-md">
@@ -44,13 +47,13 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Failed to Load Dashboard</h2>
-            <p className="text-gray-600 mb-6">{error?.message || "Please try refreshing the page"}</p>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">{t("dashboard.error.failedToLoad")}</h2>
+            <p className="text-gray-600 mb-6">{error?.message || t("dashboard.error.tryRefreshing")}</p>
             <button
               onClick={() => window.location.reload()}
               className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
             >
-              Retry
+              {t("dashboard.error.retry")}
             </button>
           </div>
         </div>
@@ -60,8 +63,8 @@ export default function Home() {
 
   return (
     <AdminLayout 
-      title="Dashboard"
-      subtitle="Welcome to admin panel"
+      title={t("dashboard.title")}
+      subtitle={t("dashboard.subtitle")}
     >
       <div className="space-y-6">
         {/* Stat Cards Grid */}
@@ -81,17 +84,18 @@ export default function Home() {
         {/* Platform Usage Overview */}
         <PlatformUsageOverview />
 
-        {/* Subscription Health & Recent Activity */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* First Column - Subscription Health & System Alerts */}
-          <div className="space-y-6">
-            <SubscriptionHealth activePlansCount={statsData?.activeSubscriptions?.count} />
-            <SystemAlerts />
+               {/* Subscription Health & Recent Activity */}
+               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left: Recent Activity (2/3 width on large screens) */}
+          <div className="lg:col-span-2">
+            <RecentActivityFeed data={recentActivityData} isLoading={isLoadingActivity} />
           </div>
-          
-          {/* Second Column - Recent Activity Feed */}
-          <div>
-            <RecentActivityFeed />
+
+          {/* Right: Subscription Health (1/3 width on large screens) */}
+          <div className="lg:col-span-1 space-y-6">
+            <SubscriptionHealth activePlansCount={statsData?.activeSubscriptions?.count} />
+            {/* If you want System Alerts here as well, uncomment this: */}
+            {/* <SystemAlerts /> */}
           </div>
         </div>
       </div>

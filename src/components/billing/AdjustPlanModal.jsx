@@ -2,11 +2,13 @@
 import { HiX, HiCheck } from "react-icons/hi";
 import { useState, useEffect } from "react";
 import { usePlans } from "@/hooks/subscription/useSubscriptions";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * AdjustPlanModal - Modal for adjusting subscription plan
  */
 export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave, isPending = false }) {
+  const { t } = useTranslation();
   const { data: plans = [], isLoading: isLoadingPlans } = usePlans('subscription');
   const [selectedPlanId, setSelectedPlanId] = useState(null);
 
@@ -64,7 +66,7 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave,
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">Adjust Plan</h2>
+              <h2 className="text-xl font-bold text-gray-900">{t("billing.adjustPlan.title")}</h2>
               <p className="text-sm text-gray-500 mt-1">{subscription.userName}</p>
             </div>
             <button
@@ -79,7 +81,7 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave,
           <div className="p-6">
             <div className="mb-4">
               <p className="text-sm text-gray-600">
-                Current Plan: <span className="font-semibold text-gray-900">{subscription.planName}</span> ({subscription.billingPeriod})
+                {t("billing.adjustPlan.currentPlan", { plan: subscription.planName, period: subscription.billingPeriod })}
               </p>
             </div>
 
@@ -87,12 +89,12 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave,
               <div className="flex items-center justify-center py-12">
                 <div className="text-center">
                   <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
-                  <p className="text-gray-600">Loading plans...</p>
+                  <p className="text-gray-600">{t("billing.loading.plans")}</p>
                 </div>
               </div>
             ) : plans.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-gray-500">No plans available</p>
+                <p className="text-gray-500">{t("billing.adjustPlan.noPlansAvailable")}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -118,13 +120,13 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave,
                         )}
                       </div>
                       <p className="text-sm text-gray-600 mb-2">
-                        {formatPrice(plan.price, plan.currency)}/{plan.billing_period === 'monthly' ? 'month' : plan.billing_period}
+                        {formatPrice(plan.price, plan.currency)}/{plan.billing_period === 'monthly' ? t("billing.adjustPlan.month") : plan.billing_period}
                       </p>
                       {plan.description && (
                         <p className="text-xs text-gray-500 mb-3">{plan.description}</p>
                       )}
                       {isCurrentPlan && (
-                        <p className="text-xs text-primary font-medium mb-2">Current Plan</p>
+                        <p className="text-xs text-primary font-medium mb-2">{t("billing.adjustPlan.currentPlanLabel")}</p>
                       )}
                       {plan.features && plan.features.length > 0 && (
                         <ul className="space-y-1">
@@ -149,7 +151,7 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave,
               onClick={onClose}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
             >
-              Cancel
+              {t("billing.adjustPlan.cancel")}
             </button>
             <button
               onClick={handleSave}
@@ -159,10 +161,10 @@ export default function AdjustPlanModal({ subscription, isOpen, onClose, onSave,
               {isPending ? (
                 <>
                   <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Updating...
+                  {t("billing.adjustPlan.updating")}
                 </>
               ) : (
-                "Update Plan"
+                t("billing.adjustPlan.updatePlan")
               )}
             </button>
           </div>

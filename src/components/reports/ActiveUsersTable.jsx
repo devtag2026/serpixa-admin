@@ -1,9 +1,11 @@
 "use client";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * ActiveUsersTable - Table showing most active users
  */
 export default function ActiveUsersTable({ users }) {
+  const { t } = useTranslation();
 
   return (
     <div className="bg-white/60 backdrop-blur-sm rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -66,7 +68,7 @@ export default function ActiveUsersTable({ users }) {
 
       {users.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500 text-sm">No active users found</p>
+          <p className="text-gray-500 text-sm">{t("reports.activeUsers.noActiveUsersFound")}</p>
         </div>
       )}
     </div>

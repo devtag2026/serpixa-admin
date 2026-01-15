@@ -1,27 +1,34 @@
 "use client";
 import { HiX, HiTrendingUp, HiTrendingDown } from "react-icons/hi";
 import { useState, useEffect } from "react";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * AdjustCreditsModal - Modal for adjusting user credits
  */
 export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPending = false }) {
+  const { t } = useTranslation();
   const [credits, setCredits] = useState({
-    seo: user?.credits?.seo?.total || 0,
-    geo: user?.credits?.geo?.total || 0,
-    gbp: user?.credits?.gbp?.total || 0,
-    ai: user?.credits?.ai?.total || 0
+    seo: "",
+    geo: "",
+    gbp: "",
+    ai: ""
   });
   const [reason, setReason] = useState("");
 
   // Reset credits when user changes
   useEffect(() => {
     if (user) {
+      const currentSeo = user.credits?.seo?.total || 0;
+      const currentGeo = user.credits?.geo?.total || 0;
+      const currentGbp = user.credits?.gbp?.total || 0;
+      const currentAi = user.credits?.ai?.total || 0;
+      
       setCredits({
-        seo: user.credits?.seo?.total || 0,  
-        geo: user.credits?.geo?.total || 0,  
-        gbp: user.credits?.gbp?.total || 0,  
-        ai: user.credits?.ai?.total || 0     
+        seo: currentSeo > 0 ? currentSeo.toString() : "",
+        geo: currentGeo > 0 ? currentGeo.toString() : "",
+        gbp: currentGbp > 0 ? currentGbp.toString() : "",
+        ai: currentAi > 0 ? currentAi.toString() : ""
       });
       setReason("");
     }
@@ -30,36 +37,46 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
   if (!isOpen || !user) return null;
 
   const handleSave = () => {
-    onSave(user.id, credits, reason);
+    // Convert string values to numbers (default to 0 if empty)
+    const numericCredits = {
+      seo: parseInt(credits.seo) || 0,
+      geo: parseInt(credits.geo) || 0,
+      gbp: parseInt(credits.gbp) || 0,
+      ai: parseInt(credits.ai) || 0
+    };
+    onSave(user.id, numericCredits, reason);
     onClose();
   };
 
   const handleCreditChange = (type, value) => {
-    setCredits(prev => ({
-      ...prev,
-      [type]: Math.max(0, parseInt(value) || 0)
-    }));
+    // Allow empty string or valid numbers
+    if (value === "" || (!isNaN(value) && value >= 0)) {
+      setCredits(prev => ({
+        ...prev,
+        [type]: value
+      }));
+    }
   };
 
   const creditTypes = [
     {
       key: "seo",
-      label: "SEO",
+      label: t("users.adjustCredits.seoCredits"),
       current: user.credits?.seo?.total || 0  // Changed from 'total' to 'current' for consistency
     },
     {
       key: "geo",
-      label: "GEO",
+      label: t("users.adjustCredits.geoCredits"),
       current: user.credits?.geo?.total || 0  // Changed from 'total' to 'current'
     },
     {
       key: "gbp",
-      label: "GBP",
+      label: t("users.adjustCredits.gbpCredits"),
       current: user.credits?.gbp?.total || 0  // Changed from 'total' to 'current'
     },
     {
       key: "ai",
-      label: "AI",
+      label: t("users.adjustCredits.aiCredits"),
       current: user.credits?.ai?.total || 0   // Changed from 'total' to 'current'
     }
   ];
@@ -89,7 +106,7 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-primary/5 to-primary/10">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">Adjust Addon Credits</h2>
+              <h2 className="text-2xl font-bold text-gray-900">{t("users.adjustCredits.title")}</h2>
               <p className="text-sm text-gray-600 mt-1">{user.name}</p>
             </div>
             <button
@@ -105,9 +122,10 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
             {/* Credits Grid - 2 columns */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               {creditTypes.map((creditType) => {
-                const newValue = credits[creditType.key] || 0;
-                const currentValue = creditType.current || 0;  // Ensure it's always a number
-                const change = getChangeIndicator(currentValue, newValue);
+                const newValueStr = credits[creditType.key] || "";
+                const newValueNum = parseInt(newValueStr) || 0;
+                const currentValue = creditType.current || 0;
+                const change = getChangeIndicator(currentValue, newValueNum);
                 const ChangeIcon = change?.icon;
 
                 return (
@@ -126,15 +144,14 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
                     <input
                       type="number"
                       min="0"
-                      // Removed max attribute - addon credits don't have a max limit
-                      value={newValue}
+                      value={newValueStr}
                       onChange={(e) => handleCreditChange(creditType.key, e.target.value)}
                       className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 bg-white focus:ring-2 focus:ring-primary focus:border-primary transition-all font-semibold text-gray-900"
-                      placeholder="Enter amount"
+                      placeholder="0"
                     />
                     <div className="mt-1.5 flex items-center justify-between text-xs">
                       <span className="text-gray-500">
-                       Current: {(currentValue || 0).toLocaleString()}
+                       {t("users.adjustCredits.current", { value: currentValue.toLocaleString() })}
                       </span>
                     </div>
                   </div>
@@ -145,12 +162,12 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
             {/* Reason Section */}
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Reason for Adjustment <span className="text-gray-400 font-normal">(Optional)</span>
+                {t("users.adjustCredits.reasonLabel")} <span className="text-gray-400 font-normal">{t("users.adjustCredits.reasonOptional")}</span>
               </label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Add a reason for this credit adjustment..."
+                placeholder={t("users.adjustCredits.reasonPlaceholder")}
                 rows={3}
                 className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary resize-none bg-white transition-all"
               />
@@ -163,7 +180,7 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
               onClick={onClose}
               className="px-6 py-2.5 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-200 hover:bg-gray-50 hover:border-gray-300 rounded-lg transition-all"
             >
-              Cancel
+              {t("users.adjustCredits.cancel")}
             </button>
             <button
               onClick={handleSave}
@@ -173,10 +190,10 @@ export default function AdjustCreditsModal({ user, isOpen, onClose, onSave, isPe
               {isPending ? (
                 <>
                   <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Saving...
+                  {t("users.adjustCredits.saving")}
                 </>
               ) : (
-                "Save Changes"
+                t("users.adjustCredits.saveChanges")
               )}
             </button>
           </div>

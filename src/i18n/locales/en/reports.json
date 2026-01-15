@@ -1,0 +1,49 @@
+{
+  "title": "Reports & Analytics",
+  "subtitle": "Real-time analytics of platform usage and performance metrics",
+  "header": {
+    "title": "Global Statistics & Reports",
+    "subtitle": "Comprehensive analytics dashboard for platform performance"
+  },
+  "stats": {
+    "totalAudits": "Total Audits",
+    "totalUsers": "Total Users",
+    "totalRevenue": "Total Revenue",
+    "vsLastMonth": "vs last month"
+  },
+  "activeUsers": {
+    "title": "Top Users by SEO Audit",
+    "subtitle": "Users ranked by SEO audit count",
+    "rank": "Rank",
+    "user": "User",
+    "seoAudits": "SEO Audits",
+    "noActiveUsersFound": "No active users found"
+  },
+  "planUsage": {
+    "title": "Plan Usage Statistics",
+    "subtitle": "Subscription count by plan",
+    "plan": "Plan",
+    "subscriptions": "Subscriptions",
+    "noPlanDataAvailable": "No plan data available"
+  },
+  "export": {
+    "exportData": "Export Data",
+    "exporting": "Exporting...",
+    "exportFailed": "Export failed. Please try again.",
+    "modal": {
+      "title": "Export Report",
+      "reportType": "Report Type",
+      "required": "*",
+      "users": "Users",
+      "subscriptions": "Subscriptions",
+      "audits": "Audits",
+      "format": "Format",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "optional": "(Optional)",
+      "cancel": "Cancel",
+      "export": "Export",
+      "exporting": "Exporting..."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "title": "Plan Management",
+  "subtitle": "Create, edit, and manage subscription plans & addons",
+  "loading": {
+    "plans": "Loading plans..."
+  },
+  "error": {
+    "failedToLoad": "Failed to load plans",
+    "tryAgain": "Please try again."
+  },
+  "createPlan": "Create Plan",
+  "table": {
+    "plan": "Plan",
+    "type": "Type",
+    "billing": "Billing",
+    "price": "Price",
+    "limits": "Limits",
+    "status": "Status",
+    "actions": "Actions",
+    "noPlansFound": "No plans found. Create your first plan to get started.",
+    "popular": "Popular",
+    "edit": "Edit",
+    "delete": "Delete",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "planType": {
+    "subscription": "Subscription",
+    "addon": "Addon"
+  },
+  "billingPeriod": {
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "oneTime": "One Time"
+  },
+  "form": {
+    "createPlan": "Create Plan",
+    "editPlan": "Edit Plan",
+    "subtitle": "Configure plan pricing, limits, and features.",
+    "name": "Name",
+    "namePlaceholder": "Premium Plan",
+    "planType": "Plan Type",
+    "description": "Description",
+    "descriptionPlaceholder": "Short description of the plan",
+    "price": "Price (USD)",
+    "currency": "Currency",
+    "billingPeriod": "Billing Period",
+    "stripeProductId": "Stripe Product ID",
+    "stripeProductIdPlaceholder": "prod_123",
+    "stripePriceId": "Stripe Price ID *",
+    "stripePriceIdPlaceholder": "price_123",
+    "features": "Features (one per line)",
+    "featuresPlaceholder": "Feature A\nFeature B\nFeature C",
+    "subscriptionLimits": "Subscription Limits (per month)",
+    "seoAudits": "SEO Audits",
+    "geoAudits": "GEO Audits",
+    "gbpAudits": "GBP Audits",
+    "aiGenerations": "AI Generations",
+    "searchesPerMonth": "Searches / month",
+    "apiCallsPerMonth": "API calls / month",
+    "addonCredits": "Addon Credits (one-time)",
+    "seoCredits": "SEO Credits",
+    "geoCredits": "GEO Credits",
+    "gbpCredits": "GBP Credits",
+    "aiCredits": "AI Credits",
+    "creditsNote": "Credits are typically used for addon plans. They do not expire.",
+    "active": "Active",
+    "popular": "Popular",
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "saving": "Saving..."
+  },
+  "delete": {
+    "title": "Delete plan permanently?",
+    "message": "This will permanently delete {name}. This action cannot be undone. Users on this plan will not be automatically changed.",
+    "cancel": "Cancel",
+    "deletePermanently": "Delete Permanently",
+    "deleting": "Deleting..."
+  }
+}

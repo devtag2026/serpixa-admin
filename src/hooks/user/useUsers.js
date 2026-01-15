@@ -40,6 +40,22 @@ export function useUsers(filters = {}) {
 }
 
 /**
+ * Hook to fetch user statistics (totals and growth)
+ */
+export function useUserStats() {
+  return useQuery({
+    queryKey: userKeys.stats(),
+    queryFn: async () => {
+      const response = await AdminService.getUserStats();
+      const { data } = handleResponse(response);
+      return data;
+    },
+    staleTime: 60 * 1000, // 1 minute
+    refetchOnWindowFocus: false,
+  });
+}
+
+/**
  * Hook to fetch single user details
  * @param {string} userId - User ID
  * @returns {Object} Query object with user data, isLoading, isError, error

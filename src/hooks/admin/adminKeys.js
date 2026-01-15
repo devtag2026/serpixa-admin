@@ -3,6 +3,8 @@ export const adminKeys = {
   all: ["admin"],
   dashboard: {
     stats: () => [...adminKeys.all, "dashboard", "stats"],
+    aiContentStats: () => [...adminKeys.all, "dashboard", "aiContentStats"],
+    recentActivity: () => [...adminKeys.all, "dashboard", "recentActivity"],
     creditTrend: (period) => [...adminKeys.all, "dashboard", "creditTrend", period],
   },
   analytics: {

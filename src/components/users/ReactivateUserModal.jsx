@@ -1,5 +1,6 @@
 "use client";
 import { HiX, HiCheckCircle } from "react-icons/hi";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * ReactivateUserModal - Modal for reactivating a suspended user account
@@ -11,6 +12,8 @@ export default function ReactivateUserModal({
   onConfirm, 
   isPending = false 
 }) {
+  const { t } = useTranslation();
+  
   if (!isOpen || !user) return null;
 
   const handleConfirm = () => {
@@ -36,7 +39,7 @@ export default function ReactivateUserModal({
                 <HiCheckCircle className="h-6 w-6 text-green-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Reactivate User Account</h2>
+                <h2 className="text-xl font-bold text-gray-900">{t("users.reactivateUser.title")}</h2>
                 <p className="text-sm text-gray-600 mt-1">{user?.name || user?.email}</p>
               </div>
             </div>
@@ -52,22 +55,21 @@ export default function ReactivateUserModal({
           <div className="p-6">
             <div className="mb-4">
               <p className="text-sm text-gray-600">
-                Are you sure you want to reactivate <strong>{user?.name || user?.email}</strong>? 
-                This will restore their access to login and protected resources.
+                {t("users.reactivateUser.confirmMessage", { name: user?.name || user?.email })}
               </p>
             </div>
 
             {user?.suspendedAt && (
               <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-sm text-gray-600">Suspended At</span>
+                  <span className="text-sm text-gray-600">{t("users.reactivateUser.suspendedAt")}</span>
                   <span className="text-sm font-medium text-gray-900">
                     {new Date(user.suspendedAt).toLocaleDateString()} {new Date(user.suspendedAt).toLocaleTimeString()}
                   </span>
                 </div>
                 {user?.suspensionReason && (
                   <div className="mt-3 pt-3 border-t border-gray-200">
-                    <span className="text-sm text-gray-600 block mb-1">Suspension Reason</span>
+                    <span className="text-sm text-gray-600 block mb-1">{t("users.reactivateUser.suspensionReason")}</span>
                     <span className="text-sm text-gray-900">{user.suspensionReason}</span>
                   </div>
                 )}
@@ -83,7 +85,7 @@ export default function ReactivateUserModal({
               disabled={isPending}
               className="px-6 py-2.5 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-200 hover:bg-gray-50 hover:border-gray-300 rounded-lg transition-all disabled:opacity-50"
             >
-              Cancel
+              {t("users.reactivateUser.cancel")}
             </button>
             <button
               type="button"
@@ -94,10 +96,10 @@ export default function ReactivateUserModal({
               {isPending ? (
                 <>
                   <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Reactivating...
+                  {t("users.reactivateUser.reactivating")}
                 </>
               ) : (
-                "Reactivate User"
+                t("users.reactivateUser.reactivateUser")
               )}
             </button>
           </div>

@@ -1,13 +1,22 @@
 "use client";
-import { HiX, HiCheckCircle, HiXCircle, HiClock, HiDocumentText, HiExternalLink, HiDownload } from "react-icons/hi";
-import { useState, useEffect } from "react";
-import { formatDate, formatRelativeTime } from "@/data/auditsData";
+import { HiX, HiCheckCircle, HiXCircle, HiClock, HiExternalLink } from "react-icons/hi";
+import { useEffect } from "react";
+import { formatDate } from "@/data/auditsData";
+import { useAudit } from "@/hooks/audit/useAudits";
 
 /**
- * AuditDetailModal - Modal for viewing audit details with summary and reports
+ * AuditDetailModal - Modal for viewing audit details with summary
  */
 export default function AuditDetailModal({ audit, isOpen, onClose }) {
-  const [activeTab, setActiveTab] = useState("overview");
+  // Fetch full audit details when modal opens
+  const { data: fullAudit, isLoading: isLoadingAudit, isError: isErrorAudit } = useAudit(
+    audit?.id,
+    audit?.type,
+    { enabled: isOpen && !!audit?.id && !!audit?.type }
+  );
+
+  // Use full audit data if available, otherwise fall back to basic audit from list
+  const displayAudit = fullAudit || audit;
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -34,6 +43,59 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
   }, [isOpen]);
 
   if (!isOpen || !audit) return null;
+
+  // Show loading state while fetching full audit details
+  if (isLoadingAudit && !fullAudit) {
+    return (
+      <>
+        <div
+          className={`fixed inset-0 bg-black/50 z-[70] transition-opacity ${
+            isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+          onClick={onClose}
+        >
+          <div className="flex items-center justify-center p-4 w-full h-full">
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[95vh] overflow-hidden flex items-center justify-center">
+              <div className="text-center">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+                <p className="text-gray-600">Loading audit details...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Show error state if fetch failed
+  if (isErrorAudit && !fullAudit) {
+    return (
+      <>
+        <div
+          className={`fixed inset-0 bg-black/50 z-[70] transition-opacity ${
+            isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+          onClick={onClose}
+        >
+          <div className="flex items-center justify-center p-4 w-full h-full">
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[95vh] overflow-hidden flex items-center justify-center">
+              <div className="text-center p-6">
+                <HiXCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                <p className="text-gray-900 font-semibold mb-2">Failed to load audit details</p>
+                <p className="text-gray-600 text-sm mb-4">Please try again later.</p>
+                <button
+                  onClick={onClose}
+                  className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   const getStatusBadge = (status) => {
     const configs = {
@@ -105,11 +167,11 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
   };
 
   const getScore = () => {
-    if (audit.status !== "completed") return "N/A";
-    if (audit.type === "seo" || audit.type === "gbp") {
-      return audit.score || "N/A";
-    } else if (audit.type === "geo") {
-      return audit.localVisibilityScore || "N/A";
+    if (displayAudit.status !== "completed") return "N/A";
+    if (displayAudit.type === "seo" || displayAudit.type === "gbp") {
+      return displayAudit.score || "N/A";
+    } else if (displayAudit.type === "geo") {
+      return displayAudit.localVisibilityScore || "N/A";
     }
     return "N/A";
   };
@@ -145,8 +207,8 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-gray-200">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">{audit.typeLabel}</h2>
-                  <p className="text-sm text-gray-500 mt-1">{audit.userName} • {audit.userEmail}</p>
+                  <h2 className="text-xl font-bold text-gray-900">{displayAudit.typeLabel}</h2>
+                  <p className="text-sm text-gray-500 mt-1">{displayAudit.userName} • {displayAudit.userEmail}</p>
                 </div>
                 <button
                   onClick={onClose}
@@ -159,9 +221,9 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
               {/* Status and Type */}
               <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
                 <div className="flex items-center gap-3">
-                  {getStatusBadge(audit.status)}
-                  {getTypeBadge(audit.type)}
-                  {audit.status === "completed" && (
+                  {getStatusBadge(displayAudit.status)}
+                  {getTypeBadge(displayAudit.type)}
+                  {displayAudit.status === "completed" && (
                     <span className="text-sm font-semibold text-gray-900">
                       Score: {getScore()}/100
                     </span>
@@ -169,85 +231,61 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
                 </div>
               </div>
 
-              {/* Tabs */}
-              <div className="flex border-b border-gray-200 px-6">
-                <button
-                  onClick={() => setActiveTab("overview")}
-                  className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                    activeTab === "overview"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  <HiDocumentText className="w-4 h-4 inline mr-2" />
-                  Overview
-                </button>
-                <button
-                  onClick={() => setActiveTab("reports")}
-                  className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                    activeTab === "reports"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  <HiDownload className="w-4 h-4 inline mr-2" />
-                  Reports
-                </button>
-              </div>
-
-              {/* Tab Content */}
+              {/* Content */}
               <div className="flex-1 overflow-y-auto scrollbar-hide p-6 min-h-0" style={{ height: 0 }}>
-                {activeTab === "overview" && (
+                <div className="space-y-6">
                   <div className="space-y-6">
                     {/* Audit Information */}
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900 mb-4">Audit Information</h3>
                       <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                        {audit.type === "seo" && (
+                        {displayAudit.type === "seo" && (
                           <>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">URL</span>
-                              <a href={audit.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline flex items-center gap-1">
-                                {audit.url}
+                              <a href={displayAudit.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline flex items-center gap-1">
+                                {displayAudit.url}
                                 <HiExternalLink className="w-3 h-3" />
                               </a>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Keyword</span>
-                              <span className="text-sm font-medium text-gray-900">{audit.keyword}</span>
+                              <span className="text-sm font-medium text-gray-900">{displayAudit.keyword}</span>
                             </div>
                           </>
                         )}
-                        {audit.type === "geo" && (
+                        {displayAudit.type === "geo" && (
                           <>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Business Name</span>
-                              <span className="text-sm font-medium text-gray-900">{audit.businessName}</span>
+                              <span className="text-sm font-medium text-gray-900">{displayAudit.businessName}</span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Location</span>
-                              <span className="text-sm font-medium text-gray-900">{audit.location}</span>
+                              <span className="text-sm font-medium text-gray-900">{displayAudit.location}</span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Keyword</span>
-                              <span className="text-sm font-medium text-gray-900">{audit.keyword}</span>
+                              <span className="text-sm font-medium text-gray-900">{displayAudit.keyword}</span>
                             </div>
                           </>
                         )}
-                        {audit.type === "gbp" && (
+                        {displayAudit.type === "gbp" && (
                           <>
                             <div className="flex justify-between">
                               <span className="text-sm text-gray-600">Business Name</span>
-                              <span className="text-sm font-medium text-gray-900">{audit.businessName}</span>
+                              <span className="text-sm font-medium text-gray-900">{displayAudit.businessName}</span>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Location</span>
-                              <span className="text-sm font-medium text-gray-900">{audit.location}</span>
-                            </div>
-                            {audit.gbpLink && (
+                            {displayAudit.location && (
+                              <div className="flex justify-between">
+                                <span className="text-sm text-gray-600">Location</span>
+                                <span className="text-sm font-medium text-gray-900">{displayAudit.location}</span>
+                              </div>
+                            )}
+                            {displayAudit.gbpLink && (
                               <div className="flex justify-between">
                                 <span className="text-sm text-gray-600">GBP Link</span>
-                                <a href={audit.gbpLink} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline flex items-center gap-1">
+                                <a href={displayAudit.gbpLink} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline flex items-center gap-1">
                                   View Profile
                                   <HiExternalLink className="w-3 h-3" />
                                 </a>
@@ -257,23 +295,23 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
                         )}
                         <div className="flex justify-between pt-3 border-t border-gray-200">
                           <span className="text-sm text-gray-600">Created At</span>
-                          <span className="text-sm font-medium text-gray-900">{formatDate(audit.createdAt)}</span>
+                          <span className="text-sm font-medium text-gray-900">{formatDate(displayAudit.createdAt)}</span>
                         </div>
-                        {audit.completedAt && (
+                        {displayAudit.completedAt && (
                           <div className="flex justify-between">
                             <span className="text-sm text-gray-600">Completed At</span>
-                            <span className="text-sm font-medium text-gray-900">{formatDate(audit.completedAt)}</span>
+                            <span className="text-sm font-medium text-gray-900">{formatDate(displayAudit.completedAt)}</span>
                           </div>
                         )}
                       </div>
                     </div>
 
                     {/* Recommendations */}
-                    {audit.recommendations && audit.recommendations.length > 0 && (
+                    {displayAudit.recommendations && displayAudit.recommendations.length > 0 && (
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Recommendations</h3>
                         <div className="space-y-3">
-                          {audit.recommendations.map((rec, index) => (
+                          {displayAudit.recommendations.map((rec, index) => (
                             <div key={index} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                               <div className="flex items-start justify-between mb-2">
                                 <div className="flex items-center gap-2">
@@ -300,15 +338,15 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
                     )}
 
                     {/* Competitors (for SEO and GEO) */}
-                    {audit.competitors && audit.competitors.length > 0 && (
+                    {displayAudit.competitors && displayAudit.competitors.length > 0 && (
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                          {audit.type === "seo" ? "SERP Competitors" : "Local Competitors"}
+                          {displayAudit.type === "seo" ? "SERP Competitors" : "Local Competitors"}
                         </h3>
                         <div className="space-y-3">
-                          {audit.competitors.map((competitor, index) => (
+                          {displayAudit.competitors.map((competitor, index) => (
                             <div key={index} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                              {audit.type === "seo" ? (
+                              {displayAudit.type === "seo" ? (
                                 <div>
                                   <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-2">
@@ -346,67 +384,7 @@ export default function AuditDetailModal({ audit, isOpen, onClose }) {
                       </div>
                     )}
                   </div>
-                )}
-
-                {activeTab === "reports" && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Generated Reports</h3>
-                      {audit.reportUrl ? (
-                        <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900 mb-1">
-                                {audit.typeLabel} Report
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                Generated on {formatDate(audit.completedAt || audit.createdAt)}
-                              </div>
-                            </div>
-                            <a
-                              href={audit.reportUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors flex items-center gap-2"
-                            >
-                              <HiDownload className="w-4 h-4" />
-                              Download Report
-                            </a>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-center">
-                          <p className="text-sm text-amber-700">
-                            {audit.status === "pending" 
-                              ? "Report will be available once the audit is completed."
-                              : "No report available for this audit."}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {audit.status === "completed" && audit.reportUrl && (
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Report Preview</h3>
-                        <div className="bg-gray-50 rounded-lg p-6 border border-gray-200 text-center">
-                          <HiDocumentText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                          <p className="text-sm text-gray-600 mb-4">
-                            Click "Download Report" to view the full PDF report with detailed analysis and recommendations.
-                          </p>
-                          <a
-                            href={audit.reportUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
-                          >
-                            <HiExternalLink className="w-4 h-4" />
-                            Open Report in New Tab
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                </div>
               </div>
             </div>
           </div>

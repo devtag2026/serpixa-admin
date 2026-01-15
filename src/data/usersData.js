@@ -262,13 +262,11 @@ export const getUserStats = (users) => {
   const total = users.length;
   const active = users.filter(u => u.status === "active").length;
   const suspended = users.filter(u => u.status === "suspended").length;
-  const trial = users.filter(u => u.status === "trial").length;
   
   return {
     total,
     active,
-    suspended,
-    trial
+    suspended
   };
 };
 

@@ -1,11 +1,14 @@
 "use client";
 import { HiDotsVertical, HiCheckCircle, HiXCircle, HiClock, HiExclamationCircle } from "react-icons/hi";
 import { formatCurrency, formatDate, formatRelativeTime } from "@/data/billingData";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * SubscriptionsTable - Main table component displaying subscriptions
  */
 export default function SubscriptionsTable({ subscriptions, onSubscriptionClick, onActionClick }) {
+  const { t } = useTranslation();
+  
   const getStatusBadge = (status) => {
     const configs = {
       active: {
@@ -13,35 +16,35 @@ export default function SubscriptionsTable({ subscriptions, onSubscriptionClick,
         text: "text-green-700",
         border: "border-green-200",
         icon: HiCheckCircle,
-        label: "Active"
+        label: t("billing.status.active")
       },
       trial: {
         bg: "bg-amber-50",
         text: "text-amber-700",
         border: "border-amber-200",
         icon: HiClock,
-        label: "Trial"
+        label: t("billing.status.trial")
       },
       past_due: {
         bg: "bg-red-50",
         text: "text-red-700",
         border: "border-red-200",
         icon: HiExclamationCircle,
-        label: "Past Due"
+        label: t("billing.status.pastDue")
       },
       canceled: {
         bg: "bg-gray-50",
         text: "text-gray-700",
         border: "border-gray-200",
         icon: HiXCircle,
-        label: "Canceled"
+        label: t("billing.status.canceled")
       },
       unpaid: {
         bg: "bg-red-50",
         text: "text-red-700",
         border: "border-red-200",
         icon: HiXCircle,
-        label: "Unpaid"
+        label: t("billing.status.unpaid")
       }
     };
 
@@ -58,15 +61,15 @@ export default function SubscriptionsTable({ subscriptions, onSubscriptionClick,
 
   const getPlanBadge = (plan) => {
     const configs = {
-      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
-      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: t("billing.plans.starterPlan") },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: t("billing.plans.premiumPlan") },
       // Legacy support
-      basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
-      pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
-      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
+      basic: { bg: "bg-gray-100", text: "text-gray-700", label: t("billing.plans.basic") },
+      pro: { bg: "bg-blue-100", text: "text-blue-700", label: t("billing.plans.pro") },
+      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: t("billing.plans.enterprise") }
     };
 
-    const config = configs[plan] || { bg: "bg-gray-100", text: "text-gray-700", label: plan || "No Plan" };
+    const config = configs[plan] || { bg: "bg-gray-100", text: "text-gray-700", label: plan || t("billing.plans.noPlan") };
 
     return (
       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>
@@ -77,9 +80,9 @@ export default function SubscriptionsTable({ subscriptions, onSubscriptionClick,
 
   const getBillingPeriodBadge = (period) => {
     const configs = {
-      monthly: { label: "Monthly", color: "text-blue-600" },
-      yearly: { label: "Yearly", color: "text-green-600" },
-      one_time: { label: "One Time", color: "text-gray-600" }
+      monthly: { label: t("billing.billingPeriod.monthly"), color: "text-blue-600" },
+      yearly: { label: t("billing.billingPeriod.yearly"), color: "text-green-600" },
+      one_time: { label: t("billing.billingPeriod.oneTime"), color: "text-gray-600" }
     };
 
     const config = configs[period] || configs.monthly;
@@ -176,7 +179,7 @@ export default function SubscriptionsTable({ subscriptions, onSubscriptionClick,
 
       {subscriptions.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500 text-sm">No subscriptions found</p>
+          <p className="text-gray-500 text-sm">{t("billing.table.noSubscriptionsFound")}</p>
         </div>
       )}
     </div>

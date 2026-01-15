@@ -8,12 +8,13 @@ import SubscriptionDetailModal from "@/components/billing/SubscriptionDetailModa
 import CancelSubscriptionModal from "@/components/billing/CancelSubscriptionModal";
 import RefundModal from "@/components/billing/RefundModal";
 import AdjustPlanModal from "@/components/billing/AdjustPlanModal";
-import { dummySubscriptions, getSubscriptionStats } from "@/data/billingData";
-import { useSubscriptions, useUpdateUserSubscription, useChangeSubscriptionPlan, useCancelSubscription, useProcessRefund, transformSubscriptionsList } from "@/hooks/subscription/useSubscriptions";
+import { useSubscriptions, useSubscriptionStats, useUpdateUserSubscription, useChangeSubscriptionPlan, useCancelSubscription, useProcessRefund, transformSubscriptionsList } from "@/hooks/subscription/useSubscriptions";
 import { HiExclamationCircle } from "react-icons/hi";
 import { toast } from "react-hot-toast";
+import { useTranslation } from "@/i18n/context";
 
 export default function BillingPage() {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [planFilter, setPlanFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -66,8 +67,8 @@ export default function BillingPage() {
   // Process refund mutation
   const processRefundMutation = useProcessRefund();
 
-  // Keep stats using dummy data (no backend endpoint for stats)
-  const stats = getSubscriptionStats(dummySubscriptions);
+  // Fetch subscription stats from backend
+  const { data: subscriptionStats, isLoading: isLoadingSubscriptionStats } = useSubscriptionStats();
 
   // Reset page when filters change
   useEffect(() => {
@@ -140,13 +141,13 @@ export default function BillingPage() {
     // Find the subscription
     const subscription = apiSubscriptions.find((s) => s.id === subscriptionId);
     if (!subscription) {
-      toast.error("Subscription not found");
+      toast.error(t("billing.error.subscriptionNotFound"));
       return;
     }
 
     // newPlanId is now the MongoDB ObjectId from the selected plan (passed from modal)
     if (!newPlanId) {
-      toast.error("Please select a plan");
+      toast.error(t("billing.error.pleaseSelectPlan"));
       return;
     }
 
@@ -180,12 +181,21 @@ export default function BillingPage() {
 
   return (
     <AdminLayout
-      title="Billing & Subscriptions"
-      subtitle="Manage subscriptions, payments, and Stripe integrations"
+      title={t("billing.title")}
+      subtitle={t("billing.subtitle")}
     >
       <div className="space-y-6">
-        {/* Stats Cards - Using dummy data (no backend endpoint) */}
-        <BillingStatsCards stats={stats} />
+        {/* Stats Cards */}
+        {isLoadingSubscriptionStats ? (
+          <div className="bg-white/60 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-gray-100">
+            <div className="flex items-center gap-3 text-gray-600">
+              <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+              <span>{t("billing.loading.subscriptionStats")}</span>
+            </div>
+          </div>
+        ) : (
+          <BillingStatsCards stats={subscriptionStats} />
+        )}
 
         {/* Filters */}
         <BillingFilters
@@ -205,7 +215,7 @@ export default function BillingPage() {
           <div className="bg-white/60 backdrop-blur-sm rounded-xl p-12 shadow-sm border border-gray-100 flex items-center justify-center">
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
-              <p className="text-gray-600">Loading subscriptions...</p>
+              <p className="text-gray-600">{t("billing.loading.subscriptions")}</p>
             </div>
           </div>
         )}
@@ -216,9 +226,9 @@ export default function BillingPage() {
             <div className="flex items-start gap-3">
               <HiExclamationCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-red-800 font-semibold mb-1">Error loading subscriptions</h3>
+                <h3 className="text-red-800 font-semibold mb-1">{t("billing.error.loadingSubscriptions")}</h3>
                 <p className="text-red-600 text-sm">
-                  {error?.response?.data?.message || error?.message || "Failed to load subscriptions. Please try again."}
+                  {error?.response?.data?.message || error?.message || t("billing.error.failedToLoad")}
                 </p>
               </div>
             </div>
@@ -238,8 +248,11 @@ export default function BillingPage() {
         {!isLoading && !isError && pagination && pagination.totalPages > 1 && (
           <div className="bg-white/60 backdrop-blur-sm rounded-xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
             <div className="text-sm text-gray-600">
-              Showing {((pagination.page - 1) * pagination.limit) + 1} to{" "}
-              {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} subscriptions
+              {t("billing.pagination.showing", {
+                start: ((pagination.page - 1) * pagination.limit) + 1,
+                end: Math.min(pagination.page * pagination.limit, pagination.total),
+                total: pagination.total
+              })}
             </div>
             <div className="flex gap-2">
               <button
@@ -247,14 +260,14 @@ export default function BillingPage() {
                 disabled={pagination.page === 1}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Previous
+                {t("billing.pagination.previous")}
               </button>
               <button
                 onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
                 disabled={pagination.page === pagination.totalPages}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Next
+                {t("billing.pagination.next")}
               </button>
             </div>
           </div>

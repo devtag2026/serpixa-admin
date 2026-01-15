@@ -21,6 +21,41 @@ export function useDashboardStats() {
 }
 
 /**
+ * Hook to fetch AI content generation statistics
+ * @returns {Object} Query object with AI content stats data
+ */
+export function useAIContentStats() {
+  return useQuery({
+    queryKey: adminKeys.dashboard.aiContentStats(),
+    queryFn: async () => {
+      const response = await AdminService.getAIContentStats();
+      const { data } = handleResponse(response);
+      return data;
+    },
+    staleTime: 60 * 1000, // 1 minute
+    refetchOnWindowFocus: false,
+  });
+}
+
+/**
+ * Hook to fetch recent platform activity for dashboard
+ * @param {number} limit - Number of activities to fetch (default: 15)
+ * @returns {Object} Query object with activities data, isLoading, isError, error
+ */
+export function useRecentActivity(limit = 15) {
+  return useQuery({
+    queryKey: adminKeys.dashboard.recentActivity(),
+    queryFn: async () => {
+      const response = await AdminService.getDashboardRecentActivity(limit);
+      const { data } = handleResponse(response);
+      return data;
+    },
+    staleTime: 30 * 1000, // Consider data fresh for 30 seconds
+    refetchOnWindowFocus: true,
+  });
+}
+
+/**
  * Hook to fetch credit consumption trend
  * @param {string} period - '7days' or '1year'
  * @returns {Object} Query object with trend data, isLoading, isError, error
@@ -41,35 +76,41 @@ export function useCreditTrend(period = "7days") {
 /**
  * Transform dashboard stats to stat card format
  * @param {Object} statsData - Raw stats data from API
+ * @param {Function} t - Translation function (optional)
  * @returns {Array} Array of stat card objects
  */
-export function transformDashboardStats(statsData) {
+export function transformDashboardStats(statsData, t = null) {
   if (!statsData) {
     return [];
   }
 
   const { totalUsers, activeSubscriptions, creditsConsumedToday } = statsData;
 
+  // Helper to translate or return default
+  const translate = (key, defaultValue) => {
+    return t ? t(key) : defaultValue;
+  };
+
   return [
     {
-      title: "Total Users",
+      title: translate("dashboard.stats.totalUsers", "Total Users"),
       value: totalUsers?.count?.toLocaleString() || "0",
       change: totalUsers?.growth || 0,
-      changeLabel: totalUsers?.comparison || "vs last month",
+      changeLabel: totalUsers?.comparison || translate("dashboard.stats.vsLastMonth", "vs last month"),
       chartColor: "#3b82f6",
     },
     {
-      title: "Active Subscriptions",
+      title: translate("dashboard.stats.activeSubscriptions", "Active Subscriptions"),
       value: activeSubscriptions?.count?.toLocaleString() || "0",
       change: activeSubscriptions?.growth || 0,
-      changeLabel: activeSubscriptions?.comparison || "vs last month",
+      changeLabel: activeSubscriptions?.comparison || translate("dashboard.stats.vsLastMonth", "vs last month"),
       chartColor: "#10b981",
     },
     {
-      title: "Credits Consumed (Today)",
+      title: translate("dashboard.stats.creditsConsumed", "Credits Consumed (Today)"),
       value: creditsConsumedToday?.count?.toLocaleString() || "0",
       change: creditsConsumedToday?.change || 0,
-      changeLabel: creditsConsumedToday?.comparison || "vs yesterday",
+      changeLabel: creditsConsumedToday?.comparison || translate("dashboard.stats.vsYesterday", "vs yesterday"),
       chartColor: "#ef4444",
     },
   ];

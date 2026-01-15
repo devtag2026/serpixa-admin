@@ -1,11 +1,13 @@
 "use client";
 import { HiDownload } from "react-icons/hi";
 import { useState } from "react";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * ExportButton - Button for exporting performance data
  */
 export default function ExportButton({ onExport }) {
+  const { t } = useTranslation();
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async () => {
@@ -23,7 +25,7 @@ export default function ExportButton({ onExport }) {
       }
     } catch (error) {
       console.error('Export failed:', error);
-      alert('Export failed. Please try again.');
+      alert(t("reports.export.exportFailed"));
     } finally {
       setIsExporting(false);
     }
@@ -60,7 +62,7 @@ export default function ExportButton({ onExport }) {
       className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
     >
       <HiDownload className="w-4 h-4" />
-      {isExporting ? "Exporting..." : "Export Data"}
+      {isExporting ? t("reports.export.exporting") : t("reports.export.exportData")}
     </button>
   );
 }

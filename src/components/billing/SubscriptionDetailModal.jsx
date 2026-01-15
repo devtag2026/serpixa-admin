@@ -2,6 +2,7 @@
 import { HiX, HiCheckCircle, HiXCircle, HiClock, HiExclamationCircle, HiCreditCard, HiChartBar, HiExternalLink, HiCurrencyDollar, HiRefresh } from "react-icons/hi";
 import { useState, useEffect } from "react";
 import { formatCurrency, formatDate, formatRelativeTime } from "@/data/billingData";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * SubscriptionDetailModal - Modal for subscription management with tabs
@@ -16,6 +17,7 @@ export default function SubscriptionDetailModal({
   onRenewal,
   isNestedModalOpen = false 
 }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("overview");
 
   // Prevent body scroll when modal is open
@@ -96,15 +98,15 @@ export default function SubscriptionDetailModal({
 
   const getPlanBadge = (plan) => {
     const configs = {
-      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: "Starter Plan" },
-      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: "Premium Plan" },
+      "starter-plan": { bg: "bg-blue-100", text: "text-blue-700", label: t("billing.plans.starterPlan") },
+      "premium-plan": { bg: "bg-purple-100", text: "text-purple-700", label: t("billing.plans.premiumPlan") },
       // Legacy support
-      basic: { bg: "bg-gray-100", text: "text-gray-700", label: "Basic" },
-      pro: { bg: "bg-blue-100", text: "text-blue-700", label: "Pro" },
-      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: "Enterprise" }
+      basic: { bg: "bg-gray-100", text: "text-gray-700", label: t("billing.plans.basic") },
+      pro: { bg: "bg-blue-100", text: "text-blue-700", label: t("billing.plans.pro") },
+      enterprise: { bg: "bg-purple-100", text: "text-purple-700", label: t("billing.plans.enterprise") }
     };
 
-    const config = configs[plan] || { bg: "bg-gray-100", text: "text-gray-700", label: plan || "No Plan" };
+    const config = configs[plan] || { bg: "bg-gray-100", text: "text-gray-700", label: plan || t("billing.plans.noPlan") };
 
     return (
       <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${config.bg} ${config.text}`}>
@@ -211,7 +213,7 @@ export default function SubscriptionDetailModal({
                   }`}
                 >
                   <HiCreditCard className="w-4 h-4 inline mr-2" />
-                  Overview
+                  {t("billing.subscriptionDetail.tabs.overview")}
                 </button>
                 <button
                   onClick={() => setActiveTab("payments")}
@@ -222,7 +224,7 @@ export default function SubscriptionDetailModal({
                   }`}
                 >
                   <HiCurrencyDollar className="w-4 h-4 inline mr-2" />
-                  Payments & History
+                  {t("billing.subscriptionDetail.tabs.payments")}
                 </button>
                 <button
                   onClick={() => setActiveTab("stripe")}
@@ -233,7 +235,7 @@ export default function SubscriptionDetailModal({
                   }`}
                 >
                   <HiExternalLink className="w-4 h-4 inline mr-2" />
-                  Stripe Details
+                  {t("billing.subscriptionDetail.tabs.stripe")}
                 </button>
               </div>
 
@@ -242,31 +244,31 @@ export default function SubscriptionDetailModal({
                 {activeTab === "overview" && (
                   <div className="space-y-6">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Subscription Information</h3>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("billing.subscriptionDetail.overview.subscriptionInformation")}</h3>
                       <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                         <div className="flex justify-between">
-                          <span className="text-sm text-gray-600">Plan</span>
+                          <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.overview.plan")}</span>
                           <span className="text-sm font-medium text-gray-900">{subscription.planName}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-sm text-gray-600">Billing Period</span>
+                          <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.overview.billingPeriod")}</span>
                           <span className="text-sm font-medium text-gray-900 capitalize">{subscription.billingPeriod}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-sm text-gray-600">Current Period Start</span>
+                          <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.overview.currentPeriodStart")}</span>
                           <span className="text-sm font-medium text-gray-900">
                             {formatDate(subscription.currentPeriodStart)}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-sm text-gray-600">Current Period End</span>
+                          <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.overview.currentPeriodEnd")}</span>
                           <span className="text-sm font-medium text-gray-900">
                             {formatDate(subscription.currentPeriodEnd)}
                           </span>
                         </div>
                         {subscription.trialEnd && (
                           <div className="flex justify-between">
-                            <span className="text-sm text-gray-600">Trial Ends</span>
+                            <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.overview.trialEnds")}</span>
                             <span className="text-sm font-medium text-gray-900">
                               {formatDate(subscription.trialEnd)}
                             </span>
@@ -274,15 +276,15 @@ export default function SubscriptionDetailModal({
                         )}
                         {subscription.cancelAtPeriodEnd && (
                           <div className="flex justify-between">
-                            <span className="text-sm text-gray-600">Cancellation</span>
+                            <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.overview.cancellation")}</span>
                             <span className="text-sm font-medium text-amber-600">
-                              Cancels at period end
+                              {t("billing.subscriptionDetail.overview.cancelsAtPeriodEnd")}
                             </span>
                           </div>
                         )}
                         {subscription.canceledAt && (
                           <div className="flex justify-between">
-                            <span className="text-sm text-gray-600">Canceled At</span>
+                            <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.overview.canceledAt")}</span>
                             <span className="text-sm font-medium text-gray-900">
                               {formatDate(subscription.canceledAt)}
                             </span>
@@ -295,13 +297,15 @@ export default function SubscriptionDetailModal({
                       <div className="bg-red-50 border border-red-200 rounded-lg p-4">
                         <div className="flex items-center gap-2 mb-2">
                           <HiExclamationCircle className="w-5 h-5 text-red-600" />
-                          <h3 className="text-sm font-semibold text-red-900">Failed Payments</h3>
+                          <h3 className="text-sm font-semibold text-red-900">{t("billing.subscriptionDetail.overview.failedPayments")}</h3>
                         </div>
                         <p className="text-sm text-red-700">
-                          {subscription.failedPayments} failed payment{subscription.failedPayments > 1 ? "s" : ""}
+                          {subscription.failedPayments} {subscription.failedPayments > 1 
+                            ? t("billing.subscriptionDetail.overview.failedPaymentsPlural")
+                            : t("billing.subscriptionDetail.overview.failedPayment")}
                           {subscription.lastFailedPaymentDate && (
                             <span className="ml-2">
-                              (Last: {formatDate(subscription.lastFailedPaymentDate)})
+                              {t("billing.subscriptionDetail.overview.last", { date: formatDate(subscription.lastFailedPaymentDate) })}
                             </span>
                           )}
                         </p>
@@ -313,13 +317,13 @@ export default function SubscriptionDetailModal({
                 {activeTab === "payments" && (
                   <div className="space-y-6">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment History</h3>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("billing.subscriptionDetail.payments.paymentHistory")}</h3>
                       <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                         <div className="flex justify-between items-center">
                           <div>
-                            <div className="text-sm font-medium text-gray-900">Last Payment</div>
+                            <div className="text-sm font-medium text-gray-900">{t("billing.subscriptionDetail.payments.lastPayment")}</div>
                             <div className="text-xs text-gray-500">
-                              {subscription.lastPaymentDate ? formatDate(subscription.lastPaymentDate) : "No payments yet"}
+                              {subscription.lastPaymentDate ? formatDate(subscription.lastPaymentDate) : t("billing.subscriptionDetail.payments.noPaymentsYet")}
                             </div>
                           </div>
                           <div className="text-right">
@@ -329,14 +333,14 @@ export default function SubscriptionDetailModal({
                                 : "N/A"}
                             </div>
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                              Paid
+                              {t("billing.subscriptionDetail.payments.paid")}
                             </span>
                           </div>
                         </div>
                         {subscription.failedPayments > 0 && (
                           <div className="flex justify-between items-center pt-3 border-t border-gray-200">
                             <div>
-                              <div className="text-sm font-medium text-gray-900">Failed Payment</div>
+                              <div className="text-sm font-medium text-gray-900">{t("billing.subscriptionDetail.payments.failedPayment")}</div>
                               <div className="text-xs text-gray-500">
                                 {subscription.lastFailedPaymentDate ? formatDate(subscription.lastFailedPaymentDate) : "N/A"}
                               </div>
@@ -346,7 +350,7 @@ export default function SubscriptionDetailModal({
                                 {formatCurrency(subscription.price, subscription.currency)}
                               </div>
                               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-                                Failed
+                                {t("billing.subscriptionDetail.payments.failed")}
                               </span>
                             </div>
                           </div>
@@ -355,7 +359,7 @@ export default function SubscriptionDetailModal({
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Add-On Purchases</h3>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("billing.subscriptionDetail.payments.addOnPurchases")}</h3>
                       {subscription.addOnPurchases && subscription.addOnPurchases.length > 0 ? (
                         <div className="space-y-3">
                           {subscription.addOnPurchases.map((addon, index) => (
@@ -376,17 +380,17 @@ export default function SubscriptionDetailModal({
                         </div>
                       ) : (
                         <div className="bg-gray-50 rounded-lg p-4 text-center text-sm text-gray-500">
-                          No add-on purchases
+                          {t("billing.subscriptionDetail.payments.noAddOnPurchases")}
                         </div>
                       )}
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Upcoming Payments</h3>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("billing.subscriptionDetail.payments.upcomingPayments")}</h3>
                       <div className="bg-gray-50 rounded-lg p-4">
                         <div className="flex justify-between items-center">
                           <div>
-                            <div className="text-sm font-medium text-gray-900">Next Payment</div>
+                            <div className="text-sm font-medium text-gray-900">{t("billing.subscriptionDetail.payments.nextPayment")}</div>
                             <div className="text-xs text-gray-500">
                               {subscription.nextPaymentDate ? formatDate(subscription.nextPaymentDate) : "N/A"}
                             </div>
@@ -405,21 +409,21 @@ export default function SubscriptionDetailModal({
                 {activeTab === "stripe" && (
                   <div className="space-y-6">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Stripe Information</h3>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("billing.subscriptionDetail.stripe.stripeInformation")}</h3>
                       <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                         <div className="flex justify-between">
-                          <span className="text-sm text-gray-600">Stripe Customer ID</span>
+                          <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.stripe.stripeCustomerId")}</span>
                           <span className="text-sm font-mono text-gray-900">{subscription.stripeCustomerId}</span>
                         </div>
                         {subscription.stripeSubscriptionId && (
                           <div className="flex justify-between">
-                            <span className="text-sm text-gray-600">Subscription ID</span>
+                            <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.stripe.subscriptionId")}</span>
                             <span className="text-sm font-mono text-gray-900">{subscription.stripeSubscriptionId}</span>
                           </div>
                         )}
                         {subscription.stripePaymentIntentId && (
                           <div className="flex justify-between">
-                            <span className="text-sm text-gray-600">Payment Intent ID</span>
+                            <span className="text-sm text-gray-600">{t("billing.subscriptionDetail.stripe.paymentIntentId")}</span>
                             <span className="text-sm font-mono text-gray-900">{subscription.stripePaymentIntentId}</span>
                           </div>
                         )}
@@ -433,7 +437,7 @@ export default function SubscriptionDetailModal({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
                       >
-                        Open in Stripe Dashboard
+                        {t("billing.subscriptionDetail.stripe.openInStripeDashboard")}
                         <HiExternalLink className="w-4 h-4" />
                       </a>
                     </div>

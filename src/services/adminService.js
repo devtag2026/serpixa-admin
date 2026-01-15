@@ -3,6 +3,8 @@ import api from "@/lib/api";
 export const AdminService = {
   // Dashboard
   getDashboardStats: () => api.get("/admin/dashboard/stats"),
+  getAIContentStats: () => api.get("/admin/dashboard/ai-content-stats"),
+  getDashboardRecentActivity: (limit = 15) => api.get("/admin/dashboard/recent-activity", { params: { limit } }),
   getCreditTrend: (period) => api.get("/admin/dashboard/credit-trend", { params: { period } }),
   
   // Analytics
@@ -10,15 +12,19 @@ export const AdminService = {
   
   // Users
   getAllUsers: (params) => api.get("/admin/users", { params }),
+  getUserStats: () => api.get("/admin/users/stats"),
   getUserById: (userId) => api.get(`/admin/users/${userId}`),
   getUserActivityLogs: (userId, params) => api.get(`/admin/users/${userId}/activity`, { params }),
   updateUserCredits: (userId, credits) => api.patch(`/admin/users/${userId}/credits`, credits),
   suspendUser: (userId, reason) => api.post(`/admin/users/${userId}/suspend`, { reason }),
   reactivateUser: (userId) => api.post(`/admin/users/${userId}/reactivate`),
   // Audits
+  getAuditStats: () => api.get("/admin/audits/stats"),
   getAllAudits: (params) => api.get("/admin/audits", { params }),
+  getAuditById: (auditId, type) => api.get(`/admin/audits/${auditId}`, { params: { type } }),
   
   // Subscriptions
+  getSubscriptionStats: () => api.get("/admin/subscriptions/stats"),
   getAllSubscriptions: (params) => api.get("/admin/subscriptions", { params }),
   updateUserSubscription: (userId, data) => api.put(`/plans/users/${userId}/subscription`, data),
   cancelSubscription: (subscriptionId, immediate = false) => api.post(`/admin/subscriptions/${subscriptionId}/cancel`, { immediate }),
@@ -27,6 +33,11 @@ export const AdminService = {
   
   // Plans
   getAvailablePlans: (type = 'subscription') => api.get("/subscriptions/plans", { params: { type } }),
+  getAllPlans: (activeOnly = false) => api.get("/plans", { params: { active: activeOnly } }),
+  getPlanById: (planId) => api.get(`/plans/${planId}`),
+  createPlan: (planData) => api.post("/plans", planData),
+  updatePlan: (planId, planData) => api.put(`/plans/${planId}`, planData),
+  deletePlan: (planId) => api.delete(`/plans/${planId}`),
   
   // Export Reports
   exportReport: (params) => {

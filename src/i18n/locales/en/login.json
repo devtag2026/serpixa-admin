@@ -1,0 +1,7 @@
+{
+  "title": "Admin Login",
+  "email": "Email",
+  "password": "Password",
+  "loginButton": "Login",
+  "forgotPassword": "Forgot Password?"
+}

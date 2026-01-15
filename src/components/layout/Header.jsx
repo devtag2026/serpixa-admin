@@ -1,8 +1,11 @@
 "use client";
 import { GoBell } from "react-icons/go";
 import { LuUserRound } from "react-icons/lu";
+import { HiGlobe } from "react-icons/hi";
 import { useState, useRef, useEffect } from "react";
 import { useAuth, useLogout } from "@/hooks/useAuth";
+import { useI18n, useTranslation } from "@/i18n/context";
+import { localeNames } from "@/i18n/config";
 
 /**
  * Header - Top header component for admin panel
@@ -19,8 +22,12 @@ export default function Header({
 }) {
   const { data: user, isLoading } = useAuth();
   const { mutate: logout } = useLogout();
+  const { locale, changeLocale } = useI18n();
+  const { t } = useTranslation();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const languageDropdownRef = useRef(null);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -44,6 +51,17 @@ export default function Header({
 
   const toggleDropdown = () => {
     setIsDropdownOpen(!isDropdownOpen);
+    setIsLanguageDropdownOpen(false); // Close language dropdown if open
+  };
+
+  const toggleLanguageDropdown = () => {
+    setIsLanguageDropdownOpen(!isLanguageDropdownOpen);
+    setIsDropdownOpen(false); // Close profile dropdown if open
+  };
+
+  const handleLanguageChange = (newLocale) => {
+    changeLocale(newLocale);
+    setIsLanguageDropdownOpen(false);
   };
 
   const handleLogout = () => {
@@ -76,6 +94,36 @@ export default function Header({
               </span>
             )}
           </button>
+
+          {/* Language Switcher */}
+          <div className="relative" ref={languageDropdownRef}>
+            <button
+              onClick={toggleLanguageDropdown}
+              className="p-2 text-gray-700 bg-white/50 rounded-full hover:text-gray-900 hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              aria-label="Change language"
+            >
+              <HiGlobe className="w-6 h-6 text-black" />
+            </button>
+
+            {/* Language Dropdown */}
+            {isLanguageDropdownOpen && (
+              <div className="absolute right-0 top-full mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                {Object.entries(localeNames).map(([code, name]) => (
+                  <button
+                    key={code}
+                    onClick={() => handleLanguageChange(code)}
+                    className={`w-full text-left px-4 py-2 text-sm transition-colors ${
+                      locale === code
+                        ? "bg-primary/10 text-primary font-medium"
+                        : "text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Profile Icon */}
           {isLoading ? (
@@ -124,7 +172,7 @@ export default function Header({
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
                     >
-                      Logout
+                      {t("common.buttons.logout")}
                     </button>
                   </div>
                 </div>

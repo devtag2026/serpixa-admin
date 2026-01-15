@@ -1,5 +1,6 @@
 "use client";
 import { LineChart, Line, CartesianGrid, Tooltip, XAxis, YAxis, Legend, ResponsiveContainer } from 'recharts';
+import { useTranslation } from "@/i18n/context";
 
 /**
  * CreditConsumptionChart - Line chart showing credit consumption trend
@@ -13,6 +14,7 @@ export default function CreditConsumptionChart({
   isError = false,
   error = null
 }) {
+  const { t } = useTranslation();
   // Determine label key based on period
   const labelKey = period === "year" ? "month" : "day";
 
@@ -23,7 +25,7 @@ export default function CreditConsumptionChart({
         <div className="flex items-center justify-center h-[300px]">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-primary/30 border-t-primary"></div>
-            <p className="mt-4 text-gray-600 text-sm">Loading chart data...</p>
+            <p className="mt-4 text-gray-600 text-sm">{t("dashboard.loading.chartData")}</p>
           </div>
         </div>
       </div>
@@ -41,8 +43,8 @@ export default function CreditConsumptionChart({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <p className="text-sm text-gray-600 mb-2">Failed to load chart data</p>
-            <p className="text-xs text-gray-500">{error?.message || "Please try again later"}</p>
+            <p className="text-sm text-gray-600 mb-2">{t("dashboard.error.failedToLoadChart")}</p>
+            <p className="text-xs text-gray-500">{error?.message || t("dashboard.error.tryAgainLater")}</p>
           </div>
         </div>
       </div>
@@ -57,9 +59,9 @@ export default function CreditConsumptionChart({
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">Credit Consumption Trend</h3>
+          <h3 className="text-lg font-semibold text-gray-900">{t("dashboard.creditConsumption.title")}</h3>
           <p className="text-sm text-gray-600">
-            {period === "year" ? "Last 1 year (Monthly)" : "Last 7 days"}
+            {period === "year" ? t("dashboard.creditConsumption.last1Year") : t("dashboard.creditConsumption.last7Days")}
           </p>
         </div>
         
@@ -73,7 +75,7 @@ export default function CreditConsumptionChart({
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            7 Days
+            {t("dashboard.creditConsumption.period7Days")}
           </button>
           <button
             onClick={() => onPeriodChange?.("year")}
@@ -83,7 +85,7 @@ export default function CreditConsumptionChart({
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            1 Year
+            {t("dashboard.creditConsumption.period1Year")}
           </button>
         </div>
       </div>
@@ -91,7 +93,7 @@ export default function CreditConsumptionChart({
       {/* Chart */}
       {chartData.length === 0 ? (
         <div className="flex items-center justify-center h-[300px]">
-          <p className="text-sm text-gray-500">No data available</p>
+          <p className="text-sm text-gray-500">{t("dashboard.creditConsumption.noData")}</p>
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={300}>

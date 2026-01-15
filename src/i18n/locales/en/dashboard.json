@@ -1,0 +1,77 @@
+{
+  "title": "Dashboard",
+  "subtitle": "Welcome to admin panel",
+  "loading": {
+    "dashboardStats": "Loading dashboard stats...",
+    "chartData": "Loading chart data...",
+    "activities": "Loading activities..."
+  },
+  "error": {
+    "failedToLoad": "Failed to Load Dashboard",
+    "tryRefreshing": "Please try refreshing the page",
+    "retry": "Retry",
+    "failedToLoadChart": "Failed to load chart data",
+    "tryAgainLater": "Please try again later"
+  },
+  "stats": {
+    "totalUsers": "Total Users",
+    "activeSubscriptions": "Active Subscriptions",
+    "creditsConsumed": "Credits Consumed (Today)",
+    "vsLastMonth": "vs last month",
+    "vsYesterday": "vs yesterday"
+  },
+  "creditConsumption": {
+    "title": "Credit Consumption Trend",
+    "last7Days": "Last 7 days",
+    "last1Year": "Last 1 year (Monthly)",
+    "period7Days": "7 Days",
+    "period1Year": "1 Year",
+    "noData": "No data available"
+  },
+  "quickActions": {
+    "title": "Quick Admin Actions",
+    "viewAllUsers": "View All Users",
+    "viewAllAudits": "View All Audits",
+    "adjustUserCredits": "Adjust User Credits",
+    "viewPlans": "View Plans",
+    "viewReports": "View Reports"
+  },
+  "subscriptionHealth": {
+    "title": "Subscription Health",
+    "subtitle": "Real-time subscription status overview",
+    "activePlans": "Active Plans",
+    "activePlansDescription": "Currently active subscriptions"
+  },
+  "recentActivity": {
+    "title": "Recent Activity Feed",
+    "subtitle": "Last {count} events",
+    "noActivity": "No recent activity",
+    "noActivityRecorded": "No activity recorded yet",
+    "loading": "Loading activities...",
+    "actions": {
+      "ranSeoAudit": "ran SEO audit",
+      "ranGeoAudit": "ran GEO audit",
+      "ranGbpAudit": "ran GBP audit",
+      "subscribedToPlan": "subscribed to a plan",
+      "upgradedSubscription": "upgraded subscription",
+      "cancelledSubscription": "cancelled subscription",
+      "generatedAiContent": "generated AI content",
+      "hadCreditsAdjusted": "had credits adjusted",
+      "purchasedCredits": "purchased credits",
+      "accountSuspended": "account suspended",
+      "accountReactivated": "account reactivated",
+      "loggedIn": "logged in",
+      "loggedOut": "logged out",
+      "changedPassword": "changed password",
+      "updatedProfile": "updated profile",
+      "performedAction": "performed action",
+      "byAdmin": "by admin: {admin}"
+    },
+    "time": {
+      "justNow": "just now",
+      "minutesAgo": "{minutes} minute{plural} ago",
+      "hoursAgo": "{hours} hour{plural} ago",
+      "daysAgo": "{days} day{plural} ago"
+    }
+  }
+}

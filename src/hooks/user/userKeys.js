@@ -9,5 +9,6 @@ export const userKeys = {
   detail: (id) => [...userKeys.details(), id],
   activities: () => [...userKeys.all, "activity"],
   activity: (userId, filters) => [...userKeys.activities(), userId, { filters }],
+  stats: () => [...userKeys.all, "stats"],
 };
 

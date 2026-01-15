@@ -1,14 +1,17 @@
 "use client";
+import { useTranslation } from "@/i18n/context";
 
 /**
  * PlanUsageTable - Table showing plan usage statistics
  */
 export default function PlanUsageTable({ plans }) {
+  const { t } = useTranslation();
+  
   return (
     <div className="bg-white/60 backdrop-blur-sm rounded-xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
-        <h3 className="text-lg font-semibold text-gray-900">Plan Usage Statistics</h3>
-        <p className="text-sm text-gray-600 mt-1">Subscription count by plan</p>
+        <h3 className="text-lg font-semibold text-gray-900">{t("reports.planUsage.title")}</h3>
+        <p className="text-sm text-gray-600 mt-1">{t("reports.planUsage.subtitle")}</p>
       </div>
       
       <div className="overflow-x-auto">
@@ -16,10 +19,10 @@ export default function PlanUsageTable({ plans }) {
           <thead className="bg-gray-50/50 border-b border-gray-200">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Plan
+                {t("reports.planUsage.plan")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Subscriptions
+                {t("reports.planUsage.subscriptions")}
               </th>
             </tr>
           </thead>
@@ -45,7 +48,7 @@ export default function PlanUsageTable({ plans }) {
 
       {plans.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500 text-sm">No plan data available</p>
+          <p className="text-gray-500 text-sm">{t("reports.planUsage.noPlanDataAvailable")}</p>
         </div>
       )}
     </div>

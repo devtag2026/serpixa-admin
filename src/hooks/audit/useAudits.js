@@ -4,6 +4,44 @@ import { handleResponse } from "@/utils/handleResponse";
 import { auditKeys } from "./auditKeys";
 
 /**
+ * Hook to fetch audit statistics
+ * @returns {Object} Query object with audit stats data, isLoading, isError, error
+ */
+export function useAuditStats() {
+  return useQuery({
+    queryKey: auditKeys.stats(),
+    queryFn: async () => {
+      const response = await AdminService.getAuditStats();
+      const { data } = handleResponse(response);
+      return data;
+    },
+    staleTime: 60 * 1000, // Consider data fresh for 1 minute
+    refetchOnWindowFocus: false,
+  });
+}
+
+/**
+ * Hook to fetch a single audit by ID
+ * @param {string} auditId - The audit ID
+ * @param {string} type - The audit type ('seo', 'geo', or 'gbp')
+ * @param {Object} options - Query options (enabled, etc.)
+ * @returns {Object} Query object with audit data, isLoading, isError, error
+ */
+export function useAudit(auditId, type, options = {}) {
+  return useQuery({
+    queryKey: auditKeys.detail(auditId, type),
+    queryFn: async () => {
+      const response = await AdminService.getAuditById(auditId, type);
+      const { data } = handleResponse(response);
+      return transformAudit(data.audit, type);
+    },
+    enabled: !!auditId && !!type && (options.enabled !== false),
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    ...options,
+  });
+}
+
+/**
  * Hook to fetch audits list with pagination and filters
  * @param {Object} filters - Filter options (page, limit, type, search, userId, sort, order)
  * @returns {Object} Query object with audits data, pagination, isLoading, isError, error
@@ -63,36 +101,42 @@ export function transformAuditsList(backendData, type = "all") {
     };
   }
 
-  // If type is specific (not 'all'), backend returns single paginated result
-  if (type !== "all" && backendData.data && backendData.pagination) {
+  // Backend now returns unified format: { data: [...], pagination: {...} }
+  // for both specific types and 'all' type
+  if (backendData.data && backendData.pagination) {
     const { data: audits, pagination } = backendData;
     
     if (!audits || !Array.isArray(audits)) {
       return {
         audits: [],
-        pagination: pagination || {
-          page: 1,
-          limit: 20,
-          total: 0,
-          totalPages: 0,
+        pagination: {
+          page: pagination?.page || 1,
+          limit: pagination?.limit || 20,
+          total: pagination?.total || 0,
+          totalPages: pagination?.pages || 0,
         },
       };
     }
 
-    const transformedAudits = audits.map((audit) => transformAudit(audit, type));
+    // Transform audits - use the type field from backend if available, otherwise use the filter type
+    const transformedAudits = audits.map((audit) => {
+      const auditType = audit.type || type;
+      return transformAudit(audit, auditType);
+    });
     
     return {
       audits: transformedAudits,
-      pagination: pagination || {
-        page: 1,
-        limit: 20,
-        total: 0,
-        totalPages: 0,
+      pagination: {
+        page: pagination.page || 1,
+        limit: pagination.limit || 20,
+        total: pagination.total || 0,
+        totalPages: pagination.pages || 0,
       },
     };
   }
 
-  // If type is 'all', backend returns { seo: {...}, geo: {...}, gbp: {...} }
+  // Legacy support: If backend still returns old format { seo: {...}, geo: {...}, gbp: {...} }
+  // This should not happen with the new backend, but keeping for backward compatibility
   if (type === "all" && backendData.seo !== undefined) {
     const allAudits = [];
     
@@ -120,7 +164,7 @@ export function transformAuditsList(backendData, type = "all") {
       return dateB - dateA;
     });
 
-    // Calculate combined pagination (approximate)
+    // Calculate combined pagination
     const totalSeo = backendData.seo?.pagination?.total || 0;
     const totalGeo = backendData.geo?.pagination?.total || 0;
     const totalGbp = backendData.gbp?.pagination?.total || 0;
@@ -158,50 +202,90 @@ export function transformAuditsList(backendData, type = "all") {
  */
 function transformAudit(backendAudit, auditType) {
   const user = backendAudit.user || {};
+  const typeFromBackend = backendAudit.type || auditType;
   
   const baseAudit = {
     id: backendAudit._id || backendAudit.id,
-    type: auditType,
+    type: typeFromBackend,
     status: backendAudit.status || "completed",
     createdAt: backendAudit.createdAt ? new Date(backendAudit.createdAt) : new Date(),
+    updatedAt: backendAudit.updatedAt ? new Date(backendAudit.updatedAt) : null,
+    completedAt: backendAudit.status === "completed" && backendAudit.updatedAt 
+      ? new Date(backendAudit.updatedAt) 
+      : null,
     userId: user._id || user.id || null,
     userName: user.name || "Unknown User",
     userEmail: user.email || "",
+    errorMessage: backendAudit.error_message || null,
+    // Type label for display
+    typeLabel: typeFromBackend === "seo" ? "SEO Audit" 
+      : typeFromBackend === "geo" ? "GEO Audit" 
+      : typeFromBackend === "gbp" ? "GBP Audit" 
+      : "Audit",
   };
 
   // Type-specific fields
-  if (auditType === "seo") {
+  if (typeFromBackend === "seo") {
     return {
       ...baseAudit,
       url: backendAudit.url || "",
       keyword: backendAudit.keyword || "",
       score: backendAudit.score || 0,
+      locale: backendAudit.locale || "en",
       businessName: null,
       location: null,
       localVisibilityScore: null,
+      gbpLink: null,
+      // Rich fields
+      recommendations: backendAudit.recommendations || [],
+      competitors: backendAudit.competitors || [],
+      checks: backendAudit.checks || {},
+      serpInfo: backendAudit.serpInfo || null,
+      reportUrl: null, // Not stored in model, would need separate endpoint if available
     };
-  } else if (auditType === "geo") {
+  } else if (typeFromBackend === "geo") {
     return {
       ...baseAudit,
       url: null,
       keyword: backendAudit.keyword || "",
       score: backendAudit.localVisibilityScore || 0,
+      locale: backendAudit.locale || "en",
       businessName: backendAudit.businessName || "",
       location: backendAudit.location || "",
       localVisibilityScore: backendAudit.localVisibilityScore || 0,
+      gbpLink: null,
+      // Rich fields
+      recommendations: backendAudit.recommendations || [],
+      competitors: backendAudit.competitors || [],
+      businessInfo: backendAudit.businessInfo || {},
+      napIssues: backendAudit.napIssues || {},
+      citationIssues: backendAudit.citationIssues || {},
+      reportUrl: null, // Not stored in model, would need separate endpoint if available
     };
-  } else if (auditType === "gbp") {
+  } else if (typeFromBackend === "gbp") {
     return {
       ...baseAudit,
       url: null,
       keyword: null,
       score: backendAudit.score || 0,
+      locale: backendAudit.locale || "en",
       businessName: backendAudit.businessName || "",
-      location: null,
+      location: backendAudit.businessInfo?.address || null,
       localVisibilityScore: null,
+      gbpLink: backendAudit.gbpLink || null,
+      placeId: backendAudit.placeId || null,
+      // Rich fields
+      recommendations: backendAudit.recommendations || [],
+      competitors: null, // GBP doesn't have competitors
+      businessInfo: backendAudit.businessInfo || {},
+      checklist: backendAudit.checklist || [],
+      reportUrl: null, // Not stored in model, would need separate endpoint if available
     };
   }
 
   return baseAudit;
 }
+
+// Export transformAudit for use in other components if needed
+export { transformAudit };
 

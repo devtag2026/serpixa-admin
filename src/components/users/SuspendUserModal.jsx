@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { HiX, HiExclamationCircle } from "react-icons/hi";
+import { useTranslation } from "@/i18n/context";
 
 
 export default function SuspendUserModal({ 
@@ -10,6 +11,7 @@ export default function SuspendUserModal({
   onConfirm, 
   isPending = false 
 }) {
+  const { t } = useTranslation();
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState({});
 
@@ -17,13 +19,13 @@ export default function SuspendUserModal({
 
   const validateReason = (value) => {
     if (!value || value.trim().length === 0) {
-      return "Suspension reason is required";
+      return t("users.suspendUser.reasonRequiredError");
     }
     if (value.trim().length < 5) {
-      return "Reason must be at least 5 characters";
+      return t("users.suspendUser.reasonMinLengthError");
     }
     if (value.trim().length > 500) {
-      return "Reason must not exceed 500 characters";
+      return t("users.suspendUser.reasonMaxLengthError");
     }
     return null;
   };
@@ -67,7 +69,7 @@ export default function SuspendUserModal({
                 <HiExclamationCircle className="h-6 w-6 text-red-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Suspend User Account</h2>
+                <h2 className="text-xl font-bold text-gray-900">{t("users.suspendUser.title")}</h2>
                 <p className="text-sm text-gray-600 mt-1">{user?.name || user?.email}</p>
               </div>
             </div>
@@ -84,14 +86,13 @@ export default function SuspendUserModal({
             <div className="p-6">
               <div className="mb-4">
                 <p className="text-sm text-gray-600">
-                  Are you sure you want to suspend <strong>{user?.name || user?.email}</strong>? 
-                  This will prevent them from logging in or accessing any protected resources.
+                  {t("users.suspendUser.confirmMessage", { name: user?.name || user?.email })}
                 </p>
               </div>
 
               <div>
                 <label htmlFor="reason" className="block text-sm font-semibold text-gray-700 mb-2">
-                  Suspension Reason <span className="text-red-500">*</span>
+                  {t("users.suspendUser.reasonLabel")} <span className="text-red-500">{t("users.suspendUser.reasonRequired")}</span>
                 </label>
                 <textarea
                   id="reason"
@@ -106,14 +107,14 @@ export default function SuspendUserModal({
                   className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary resize-none bg-white transition-all ${
                     errors.reason ? "border-red-300" : "border-gray-200"
                   }`}
-                  placeholder="Enter the reason for suspension (5-500 characters)"
+                  placeholder={t("users.suspendUser.reasonPlaceholder")}
                   disabled={isPending}
                 />
                 {errors.reason && (
                   <p className="mt-1 text-sm text-red-600">{errors.reason}</p>
                 )}
                 <p className="mt-1 text-xs text-gray-500">
-                  {reason.length}/500 characters
+                  {t("users.suspendUser.charactersCount", { count: reason.length })}
                 </p>
               </div>
             </div>
@@ -126,7 +127,7 @@ export default function SuspendUserModal({
                 disabled={isPending}
                 className="px-6 py-2.5 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-200 hover:bg-gray-50 hover:border-gray-300 rounded-lg transition-all disabled:opacity-50"
               >
-                Cancel
+                {t("users.suspendUser.cancel")}
               </button>
               <button
                 type="submit"
@@ -136,10 +137,10 @@ export default function SuspendUserModal({
                 {isPending ? (
                   <>
                     <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Suspending...
+                    {t("users.suspendUser.suspending")}
                   </>
                 ) : (
-                  "Suspend User"
+                  t("users.suspendUser.suspendUser")
                 )}
               </button>
             </div>

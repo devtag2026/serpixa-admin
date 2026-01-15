@@ -1,0 +1,179 @@
+{
+  "title": "User Management",
+  "subtitle": "Manage users, subscriptions, and account settings",
+  "loading": {
+    "userStats": "Loading user stats...",
+    "users": "Loading users...",
+    "userDetails": "Loading user details...",
+    "plans": "Loading plans..."
+  },
+  "error": {
+    "loadingUsers": "Error loading users",
+    "failedToLoad": "Failed to load users. Please try again.",
+    "userNotFound": "User not found",
+    "noActiveSubscription": "User does not have an active subscription",
+    "pleaseSelectPlan": "Please select a plan"
+  },
+  "stats": {
+    "totalUsers": "Total Users",
+    "activeUsers": "Active Users",
+    "suspendedUsers": "Suspended Users",
+    "vsLastMonth": "vs last month"
+  },
+  "filters": {
+    "searchPlaceholder": "Search by name or email...",
+    "allPlans": "All Plans",
+    "starterPlan": "Starter Plan",
+    "premiumPlan": "Premium Plan",
+    "allStatus": "All Status",
+    "active": "Active",
+    "suspended": "Suspended",
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "clear": "Clear"
+  },
+  "table": {
+    "user": "User",
+    "plan": "Plan",
+    "remainingCredits": "Remaining Credits",
+    "status": "Status",
+    "actions": "Actions",
+    "noUsersFound": "No users found"
+  },
+  "pagination": {
+    "showing": "Showing {start} to {end} of {total} users",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "trial": "Trial"
+  },
+  "plans": {
+    "starterPlan": "Starter Plan",
+    "premiumPlan": "Premium Plan",
+    "basic": "Basic",
+    "pro": "Pro",
+    "enterprise": "Enterprise",
+    "noPlan": "No Plan"
+  },
+  "adjustCredits": {
+    "title": "Adjust Addon Credits",
+    "seoCredits": "SEO Credits",
+    "geoCredits": "GEO Credits",
+    "gbpCredits": "GBP Credits",
+    "aiCredits": "AI Credits",
+    "current": "Current: {value}",
+    "reasonLabel": "Reason for Adjustment",
+    "reasonOptional": "(Optional)",
+    "reasonPlaceholder": "Add a reason for this credit adjustment...",
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "saving": "Saving..."
+  },
+  "changePlan": {
+    "title": "Change Plan",
+    "currentPlan": "Current Plan: {plan}",
+    "currentPlanLabel": "Current Plan",
+    "noPlansAvailable": "No plans available",
+    "month": "month",
+    "cancel": "Cancel",
+    "changePlan": "Change Plan",
+    "changing": "Changing..."
+  },
+  "suspendUser": {
+    "title": "Suspend User Account",
+    "confirmMessage": "Are you sure you want to suspend {name}? This will prevent them from logging in or accessing any protected resources.",
+    "reasonLabel": "Suspension Reason",
+    "reasonRequired": "*",
+    "reasonPlaceholder": "Enter the reason for suspension (5-500 characters)",
+    "reasonRequiredError": "Suspension reason is required",
+    "reasonMinLengthError": "Reason must be at least 5 characters",
+    "reasonMaxLengthError": "Reason must not exceed 500 characters",
+    "charactersCount": "{count}/500 characters",
+    "cancel": "Cancel",
+    "suspendUser": "Suspend User",
+    "suspending": "Suspending..."
+  },
+  "reactivateUser": {
+    "title": "Reactivate User Account",
+    "confirmMessage": "Are you sure you want to reactivate {name}? This will restore their access to login and protected resources.",
+    "suspendedAt": "Suspended At",
+    "suspensionReason": "Suspension Reason",
+    "cancel": "Cancel",
+    "reactivateUser": "Reactivate User",
+    "reactivating": "Reactivating..."
+  },
+  "userDetail": {
+    "loading": "Loading user details...",
+    "reactivate": "Reactivate",
+    "suspend": "Suspend",
+    "changePlan": "Change Plan",
+    "tabs": {
+      "overview": "Overview",
+      "usage": "Usage & Performance",
+      "billing": "Billing",
+      "activity": "Activity"
+    },
+    "overview": {
+      "accountInformation": "Account Information",
+      "accountCreated": "Account Created",
+      "emailVerified": "Email Verified",
+      "yes": "Yes",
+      "no": "No",
+      "subscriptionStatus": "Subscription Status",
+      "noSubscription": "No Subscription",
+      "suspendedAt": "Suspended At",
+      "suspensionReason": "Suspension Reason",
+      "subscriptionStarted": "Subscription Started",
+      "trialEnds": "Trial Ends",
+      "credits": {
+        "title": "Credits",
+        "subscriptionPlanCredits": "Subscription Plan Credits",
+        "addonCredits": "Addon Credits",
+        "adjustAddons": "Adjust Addons",
+        "used": "Used:",
+        "planLimit": "Plan Limit:",
+        "remaining": "Remaining:",
+        "available": "Available:",
+        "seo": "SEO",
+        "geo": "GEO",
+        "gbp": "GBP",
+        "ai": "AI",
+        "total": "Total",
+        "adjustCredits": "Adjust Credits"
+      }
+    },
+    "usage": {
+      "usageStatistics": "Usage Statistics",
+      "totalAudits": "Total Audits",
+      "aiGenerations": "AI Generations",
+      "seoAudits": "SEO Audits",
+      "geoAudits": "GEO Audits",
+      "gbpAudits": "GBP Audits",
+      "searchesPerformed": "Searches Performed",
+      "usageInformation": "Usage Information",
+      "lastResetDate": "Last Reset Date",
+      "usagePeriod": "Usage Period",
+      "lifetime": "Lifetime",
+      "since": "Since {date}"
+    },
+    "billing": {
+      "currentPlan": "Current Plan",
+      "planFeatures": "Plan Features",
+      "billingInformation": "Billing Information",
+      "subscriptionStarted": "Subscription Started",
+      "subscriptionStatus": "Subscription Status",
+      "noSubscription": "No Subscription",
+      "trialEnds": "Trial Ends",
+      "stripeInformation": "Stripe Information",
+      "stripeCustomerId": "Stripe Customer ID",
+      "subscriptionId": "Subscription ID",
+      "openInStripeDashboard": "Open in Stripe Dashboard"
+    },
+    "activity": {
+      "activityLogs": "Activity Logs"
+    }
+  }
+}
