@@ -82,7 +82,7 @@ export default function Header({
           {/* Right side - Icons */}
           <div className="flex items-center gap-3">
           {/* Notification Icon */}
-          <button
+          {/*<button
             onClick={onNotificationClick}
             className="relative p-2 text-gray-700 bg-white/50 rounded-full hover:text-gray-900 hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             aria-label={`Notifications${notificationCount > 0 ? ` (${notificationCount} unread)` : ""}`}
@@ -93,7 +93,7 @@ export default function Header({
                 {notificationCount > 99 ? "99+" : notificationCount}
               </span>
             )}
-          </button>
+          </button>*/}
 
           {/* Language Switcher */}
           <div className="relative" ref={languageDropdownRef}>
