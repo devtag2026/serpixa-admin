@@ -1,0 +1,18 @@
+{
+  "title": "Support",
+  "subtitle": "Voir toutes les demandes de support des utilisateurs",
+  "table": {
+    "subject": "Sujet",
+    "from": "De",
+    "message": "Message",
+    "date": "Date"
+  },
+  "loading": "Chargement des demandes...",
+  "error": "Erreur lors du chargement des demandes",
+  "noData": "Aucune demande de support",
+  "pagination": {
+    "showing": "Affichage de {start} à {end} sur {total} demandes",
+    "previous": "Précédent",
+    "next": "Suivant"
+  }
+}

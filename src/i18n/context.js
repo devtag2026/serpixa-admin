@@ -14,7 +14,8 @@ const translationLoaders = {
       reports,
       plans,
       settings,
-      notifications
+      notifications,
+      supportTickets
     ] = await Promise.all([
       import("./locales/en/common.json"),
       import("./locales/en/dashboard.json"),
@@ -25,7 +26,8 @@ const translationLoaders = {
       import("./locales/en/reports.json"),
       import("./locales/en/plans.json"),
       import("./locales/en/settings.json"),
-      import("./locales/en/notifications.json")
+      import("./locales/en/notifications.json"),
+      import("./locales/en/supportTickets.json")
     ]);
     
     // Merge all translation files into one object
@@ -39,7 +41,8 @@ const translationLoaders = {
       reports: reports.default || reports,
       plans: plans.default || plans,
       settings: settings.default || settings,
-      notifications: notifications.default || notifications
+      notifications: notifications.default || notifications,
+      supportTickets: supportTickets.default || supportTickets
     };
   },
   fr: async () => {
@@ -53,7 +56,8 @@ const translationLoaders = {
       reports,
       plans,
       settings,
-      notifications
+      notifications,
+      supportTickets
     ] = await Promise.all([
       import("./locales/fr/common.json"),
       import("./locales/fr/dashboard.json"),
@@ -64,7 +68,8 @@ const translationLoaders = {
       import("./locales/fr/reports.json"),
       import("./locales/fr/plans.json"),
       import("./locales/fr/settings.json"),
-      import("./locales/fr/notifications.json")
+      import("./locales/fr/notifications.json"),
+      import("./locales/fr/supportTickets.json")
     ]);
     
     // Merge all translation files into one object
@@ -78,7 +83,8 @@ const translationLoaders = {
       reports: reports.default || reports,
       plans: plans.default || plans,
       settings: settings.default || settings,
-      notifications: notifications.default || notifications
+      notifications: notifications.default || notifications,
+      supportTickets: supportTickets.default || supportTickets
     };
   }
 };

@@ -22,6 +22,9 @@ export const AdminService = {
   getAuditStats: () => api.get("/admin/audits/stats"),
   getAllAudits: (params) => api.get("/admin/audits", { params }),
   getAuditById: (auditId, type) => api.get(`/admin/audits/${auditId}`, { params: { type } }),
+
+  // Support Tickets
+  getSupportTickets: (params) => api.get("/admin/support-tickets", { params }),
   
   // Subscriptions
   getSubscriptionStats: () => api.get("/admin/subscriptions/stats"),

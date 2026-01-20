@@ -14,6 +14,7 @@ import {
   HiChevronRight,
   HiX,
   HiClipboardList,
+  HiChatAlt,
 } from "react-icons/hi";
 import { useTranslation } from "@/i18n/context";
 
@@ -80,6 +81,12 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }) {
       icon: HiDocumentReport,
       label: t("common.navigation.reports"),
       href: "/reports",
+    },
+    {
+      key: "supportTickets",
+      icon: HiChatAlt,
+      label: t("common.navigation.supportTickets"),
+      href: "/support-tickets",
     },
     // {
     //   key: "notifications",

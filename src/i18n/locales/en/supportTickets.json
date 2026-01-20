@@ -1,0 +1,18 @@
+{
+  "title": "Support Tickets",
+  "subtitle": "View all support requests from users",
+  "table": {
+    "subject": "Subject",
+    "from": "From",
+    "message": "Message",
+    "date": "Date"
+  },
+  "loading": "Loading support tickets...",
+  "error": "Error loading support tickets",
+  "noData": "No support tickets found",
+  "pagination": {
+    "showing": "Showing {start} to {end} of {total} tickets",
+    "previous": "Previous",
+    "next": "Next"
+  }
+}
